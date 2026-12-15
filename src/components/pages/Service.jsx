@@ -3,16 +3,16 @@ import { Link } from "react-router-dom";
 import "../styles/servies.css";
 import Title from "./Title";
 
+
 const services = [
   {
     id: 1,
     number: "01",
     title: "City Rides",
-    description:
-      "Quick and comfortable rides for your everyday journeys.",
-    image: "/public/images/city-rides.jpg",
+    description: "Quick and comfortable rides for your everyday journeys.",
+    image: "/images/city_rides.jpg",
   },
-  {
+    {
     id: 2,
     number: "02",
     title: "Airport Transfers",
@@ -46,7 +46,7 @@ function Services() {
         label="OUR SERVICES"
         title="One platform."
         highlight="Every journey."
-        description="From everyday city rides to long-distance journeys, MANZILL 777 makes every trip simple, comfortable and reliable."
+        description="From everyday city rides to long-distance journeys, MANZILL 77 makes every trip simple, comfortable and reliable."
       />
 
       <div className="services-list">

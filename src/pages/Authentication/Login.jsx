@@ -1,18 +1,19 @@
 import { useState } from "react";
+
 import {
   ArrowLeft,
   ArrowUpRight,
-  Eye,
-  EyeOff,
   ShieldCheck,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
 
 import {
-  signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  getAdditionalUserInfo,
+  deleteUser,
+  signOut,
 } from "firebase/auth";
 
 import {
@@ -23,86 +24,28 @@ import {
 } from "firebase/firestore";
 
 import { auth, db } from "../../firebase";
+
 import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  // ========================================
-  // EMAIL / PASSWORD LOGIN
-  // ========================================
+  const handleGoogleLogin = async () => {
+    if (loading) return;
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
     setError("");
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+    if (auth.currentUser) {
+      setError("Please sign out of your current account first.");
       return;
     }
 
-    try {
-      setLoading(true);
-
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password
-      );
-
-      console.log("Logged in user:", userCredential.user);
-
-      navigate("/");
-    } catch (error) {
-      console.error("Login error:", error);
-
-      switch (error.code) {
-        case "auth/invalid-credential":
-          setError("Invalid email or password.");
-          break;
-
-        case "auth/user-not-found":
-          setError("No account found with this email.");
-          break;
-
-        case "auth/wrong-password":
-          setError("Incorrect password.");
-          break;
-
-        case "auth/too-many-requests":
-          setError("Too many attempts. Please try again later.");
-          break;
-
-        case "auth/network-request-failed":
-          setError("Network error. Please check your internet connection.");
-          break;
-
-        default:
-          setError("Something went wrong. Please try again.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ========================================
-  // GOOGLE SIGN IN
-  // ========================================
-
-  const handleGoogleLogin = async () => {
-    setError("");
+    setLoading(true);
 
     try {
-      setGoogleLoading(true);
-
       const provider = new GoogleAuthProvider();
 
       provider.setCustomParameters({
@@ -110,15 +53,42 @@ function Login() {
       });
 
       const result = await signInWithPopup(auth, provider);
-      const user = result.user;
 
-      // Check whether the customer profile already exists.
+      const user = result.user;
+      const additionalInfo = getAdditionalUserInfo(result);
+
+      // Reject new accounts from the Login page.
+      if (additionalInfo?.isNewUser) {
+        try {
+          await deleteUser(user);
+        } catch (deleteError) {
+          console.error("New account cleanup failed:", deleteError);
+
+          // Make sure the user is signed out even if deletion fails.
+          await signOut(auth).catch((signOutError) => {
+            console.error("Sign out failed:", signOutError);
+          });
+
+          setError(
+            "No existing account was found. Please sign up first. The temporary account could not be removed automatically."
+          );
+
+          return;
+        }
+
+        setError("No account found. Please sign up first.");
+        return;
+      }
+
+      // Get the customer's Firestore profile.
       const customerRef = doc(db, "customers", user.uid);
       const customerSnapshot = await getDoc(customerRef);
 
-      // Create a profile only if one does not already exist.
+      let customerData;
+
+      // Repair a missing customer profile for an existing Auth account.
       if (!customerSnapshot.exists()) {
-        await setDoc(customerRef, {
+        const newCustomer = {
           uid: user.uid,
           name: user.displayName || "",
           email: user.email || "",
@@ -130,14 +100,52 @@ function Login() {
           role: "customer",
           emailVerified: user.emailVerified,
           authProvider: "google",
+          profileCompleted: false,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
-        });
+        };
+
+        await setDoc(customerRef, newCustomer);
+
+        customerData = newCustomer;
+      } else {
+        customerData = customerSnapshot.data();
       }
 
-      console.log("Google login successful:", user);
+      // Check whether the customer profile is complete.
+      const requiredFields = [
+        "name",
+        "phone",
+        "address",
+        "city",
+        "state",
+        "country",
+      ];
 
-      navigate("/", { replace: true });
+      const isProfileComplete = requiredFields.every((field) => {
+        return (
+          typeof customerData[field] === "string" &&
+          customerData[field].trim() !== ""
+        );
+      });
+
+      // Update profile completion status.
+      if (customerData.profileCompleted !== isProfileComplete) {
+        await setDoc(
+          customerRef,
+          {
+            profileCompleted: isProfileComplete,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      }
+
+      if (isProfileComplete) {
+        navigate("/");
+      } else {
+        navigate("/complete-profile");
+      }
     } catch (error) {
       console.error("Google login error:", error);
 
@@ -147,179 +155,89 @@ function Login() {
           break;
 
         case "auth/popup-blocked":
-          setError("Please allow popups for this website and try again.");
+          setError("Your browser blocked the Google sign-in popup.");
           break;
 
-        case "auth/account-exists-with-different-credential":
-          setError(
-            "An account already exists with this email using another login method. Sign in with that method first."
-          );
-          break;
-
-        case "auth/unauthorized-domain":
-          setError(
-            "This website domain is not authorized in Firebase Authentication."
-          );
+        case "auth/cancelled-popup-request":
+          setError("A Google sign-in request is already in progress.");
           break;
 
         case "auth/network-request-failed":
           setError("Network error. Please check your internet connection.");
           break;
 
+        case "permission-denied":
+        case "firestore/permission-denied":
+          setError("Permission denied. Please contact support.");
+          break;
+
+        case "auth/user-disabled":
+          setError("This account has been disabled.");
+          break;
+
         default:
-          setError(error.message || "Google sign-in failed. Please try again.");
+          setError("Unable to log in. Please try again.");
+          break;
       }
     } finally {
-      setGoogleLoading(false);
+      setLoading(false);
     }
   };
 
   return (
-    <main className="login-page">
-      {/* BACKGROUND */}
+    <div className="login-page">
+      <div className="login-orb login-orb-one"></div>
+      <div className="login-orb login-orb-two"></div>
+      <div className="login-grid"></div>
 
-      <div className="login-grid" />
-      <div className="login-orb login-orb-one" />
-      <div className="login-orb login-orb-two" />
-
-      {/* TOP BAR */}
-
-      <header className="login-topbar">
+      <div className="login-topbar">
         <Link to="/" className="login-back">
-          <ArrowLeft size={16} />
-          <span>Back to Home</span>
+          <ArrowLeft size={18} />
+          <span>Back to home</span>
         </Link>
 
-        <div className="login-security">
-          <ShieldCheck size={15} />
-          Secure Login
+        <Link to="/" className="login-brand">
+          {/* <span className="login-brand-mark">M</span> */}
+          <span>MANZILL <strong>77</strong></span>
+        </Link>
+      </div>
+
+      <div className="login-card">
+        <div className="login-card-icon">
+          <ShieldCheck size={25} />
         </div>
-      </header>
-
-      {/* LOGIN CARD */}
-
-      <section className="login-card">
-        <Link to="/" className="login-logo">
-          <span className="login-logo-mark">M</span>
-
-          <span className="login-logo-text">
-            MANZILL <strong>777</strong>
-          </span>
-        </Link>
 
         <div className="login-heading">
-          <div className="login-eyebrow">
-            <span />
+          <span className="login-eyebrow">
             WELCOME BACK
-          </div>
+          </span>
 
           <h1>
-            Ready to
+            Your journey
             <br />
-            <em>ride?</em>
+            <span>starts here.</span>
           </h1>
 
           <p>
-            Sign in to your account and continue
-            <br />
-            your journey with MANZILL 777.
+            Sign in to your MANZILL 77 account and continue
+            your journey with us.
           </p>
         </div>
 
-        {/* EMAIL LOGIN */}
-
-        <form className="login-form" onSubmit={handleSubmit}>
-          <label className="login-field">
-            <span>EMAIL ADDRESS</span>
-
-            <input
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
-          </label>
-
-          <label className="login-field">
-            <div className="login-field-header">
-              <span>PASSWORD</span>
-
-              <button
-                type="button"
-                className="login-forgot"
-                onClick={() =>
-                  setError("Password reset can be added with Firebase.")
-                }
-              >
-                Forgot password?
-              </button>
-            </div>
-
-            <div className="login-password-wrap">
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Your password"
-                autoComplete="current-password"
-                required
-              />
-
-              <button
-                type="button"
-                className="login-eye"
-                onClick={() => setShowPassword((previous) => !previous)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-              </button>
-            </div>
-          </label>
-
-          {error && (
-            <div className="login-error">
-              <span />
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="login-button"
-            disabled={loading || googleLoading}
-          >
-            <span>{loading ? "SIGNING IN..." : "SIGN IN"}</span>
-
-            {loading ? (
-              <span className="login-loader" />
-            ) : (
-              <span className="login-button-icon">
-                <ArrowUpRight size={18} />
-              </span>
-            )}
-          </button>
-        </form>
-
-        {/* DIVIDER */}
-
-        <div className="login-divider">
-          <span />
-          <small>OR CONTINUE WITH</small>
-          <span />
-        </div>
-
-        {/* GOOGLE LOGIN */}
+        {error && (
+          <div className="login-error">
+            {error}
+          </div>
+        )}
 
         <button
           type="button"
-          className="login-google-button"
+          className="login-google-btn"
           onClick={handleGoogleLogin}
-          disabled={loading || googleLoading}
+          disabled={loading}
         >
-          {googleLoading ? (
-            <span className="login-google-loader" />
+          {loading ? (
+            <span className="login-loader"></span>
           ) : (
             <svg
               width="20"
@@ -329,53 +247,50 @@ function Login() {
             >
               <path
                 fill="#EA4335"
-                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
               />
               <path
                 fill="#4285F4"
-                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.62 5.91c4.45-4.11 7.14-10.16 7.14-17.56Z"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.35 5.7c4.29-3.96 7.41-9.8 7.41-17.35z"
               />
               <path
                 fill="#FBBC05"
-                d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19Z"
+                d="M10.53 28.59A14.5 14.5 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 2.56 10.78l7.97-6.19z"
               />
               <path
                 fill="#34A853"
-                d="M24 48c6.48 0 11.93-2.13 15.9-5.89l-7.62-5.91c-2.12 1.42-4.84 2.26-8.28 2.26-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"
+                d="M24 48c6.47 0 11.91-2.13 15.88-5.8l-7.35-5.7c-2.04 1.37-4.65 2.18-8.53 2.18-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
               />
             </svg>
           )}
 
           <span>
-            {googleLoading ? "CONNECTING TO GOOGLE..." : "Continue with Google"}
+            {loading ? "Signing in..." : "Continue with Google"}
           </span>
-        </button>
 
-        {/* REGISTER */}
+          {!loading && <ArrowUpRight size={18} />}
+        </button>
 
         <div className="login-switch">
           <span>Don't have an account?</span>
-
           <Link to="/signup">
             Create account
-            <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        <p className="login-legal">
-          By continuing, you agree to our <span>Terms</span> and{" "}
-          <span>Privacy Policy</span>.
-        </p>
-      </section>
-
-      {/* BOTTOM BRAND */}
+        <div className="login-legal">
+          By continuing, you agree to our
+          <Link to="/terms"> Terms of Service </Link>
+          and
+          <Link to="/privacy"> Privacy Policy</Link>.
+        </div>
+      </div>
 
       <div className="login-bottom">
         <span>MANZILL 777</span>
-        <i />
-        <span>PREMIUM TRAVEL EXPERIENCE</span>
+        <span>PREMIUM CAB SERVICES</span>
       </div>
-    </main>
+    </div>
   );
 }
 

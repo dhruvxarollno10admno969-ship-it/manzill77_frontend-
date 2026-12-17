@@ -221,83 +221,88 @@
 
     return (
       <div className="location-autocomplete">
-        <label>{label}</label>
+  <label>{label}</label>
 
-        <div className="location-search-box">
-          <input
-            type="text"
-            value={value}
-            placeholder={placeholder}
-            onChange={handleInputChange}
-            onFocus={() => {
-              if (suggestions.length > 0) setIsOpen(true);
-            }}
-            autoComplete="off"
-          />
+  {/* INPUT + SUGGESTIONS */}
+  <div className="location-input-wrapper">
 
-          {loading ? (
-            <LoaderCircle className="location-loader" size={19} />
-          ) : value ? (
+    <div className="location-search-box">
+      <input
+        type="text"
+        value={value}
+        placeholder={placeholder}
+        onChange={handleInputChange}
+        onFocus={() => {
+          if (suggestions.length > 0) setIsOpen(true);
+        }}
+        autoComplete="off"
+      />
+
+      {loading ? (
+        <LoaderCircle className="location-loader" size={19} />
+      ) : value ? (
+        <button
+          type="button"
+          className="location-clear"
+          onClick={handleClear}
+          aria-label="Clear location"
+        >
+          <X size={17} />
+        </button>
+      ) : null}
+    </div>
+
+    {isOpen && suggestions.length > 0 && (
+      <div className="location-suggestions">
+        {suggestions.map((item, index) => {
+          const prediction = item.placePrediction;
+
+          return (
             <button
               type="button"
-              className="location-clear"
-              onClick={handleClear}
-              aria-label="Clear location"
+              className="location-suggestion"
+              key={prediction.placeId || index}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => handleSelect(prediction)}
             >
-              <X size={17} />
+              <span className="suggestion-icon">
+                <MapPin size={17} />
+              </span>
+
+              <span className="suggestion-text">
+                {prediction.text.toString()}
+              </span>
             </button>
-          ) : null}
-        </div>
-
-        {allowCurrentLocation && (
-          <button
-            type="button"
-            className="current-location-button"
-            onClick={handleCurrentLocation}
-            disabled={locationLoading}
-          >
-            {locationLoading ? (
-              <LoaderCircle size={17} className="location-loader" />
-            ) : (
-              <LocateFixed size={17} />
-            )}
-
-            {locationLoading
-              ? "Detecting location..."
-              : "Use my current location"}
-          </button>
-        )}
-
-        {isOpen && suggestions.length > 0 && (
-          <div className="location-suggestions">
-            {suggestions.map((item, index) => {
-              const prediction = item.placePrediction;
-
-              return (
-                <button
-                  type="button"
-                  className="location-suggestion"
-                  key={prediction.placeId || index}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => handleSelect(prediction)}
-                >
-                  <span className="suggestion-icon">
-                    <MapPin size={17} />
-                  </span>
-
-                  <span className="suggestion-text">
-                    {prediction.text.toString()}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {error && (
-          <p className="location-error">{error}</p>
-        )}
+          );
+        })}
       </div>
+    )}
+  </div>
+
+  {/* CURRENT LOCATION */}
+  {allowCurrentLocation && (
+    <button
+      type="button"
+      className="current-location-button"
+      onClick={handleCurrentLocation}
+      disabled={locationLoading}
+    >
+      {locationLoading ? (
+        <LoaderCircle size={17} className="location-loader" />
+      ) : (
+        <LocateFixed size={17} />
+      )}
+
+      {locationLoading
+        ? "Detecting location..."
+        : "Use my current location"}
+    </button>
+  )}
+
+  {error && (
+    <p className="location-error">{error}</p>
+  )}
+</div>
     );
   }
 

@@ -387,3 +387,39 @@
     padding-right: 12px;
   }
 }
+/* =====================================
+   QUICK BOOKING - BLACK TEXT OVERRIDE
+===================================== */
+
+.booking-card .booking-header,
+.booking-card .booking-header h2,
+.booking-card .booking-header span,
+.booking-card .quick-trip-selector button,
+.booking-card .quick-location-field label,
+.booking-card .location-autocomplete label,
+.booking-card .location-search-box input,
+.booking-card .current-location-button,
+.booking-card .location-suggestions,
+.booking-card .suggestion-text {
+  color:  #111111 !important;
+}
+
+.booking-card .location-search-box input::placeholder {
+  color: #777777 !important;
+  opacity: 1;
+}
+
+/* Keep Find a Ride button text white */
+.booking-card .booking-button {
+  color: #ffffff !important;
+}
+/* One Way / Round Trip button text */
+.booking-card .quick-trip-selector button {
+  color: #ffffff !important;
+}
+
+/* Selected and unselected button text */
+.booking-card .quick-trip-selector button.active,
+.booking-card .quick-trip-selector button.active span {
+  color: #ffffff !important;
+}

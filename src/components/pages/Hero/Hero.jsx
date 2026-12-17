@@ -1,10 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import LightPillar from "./Lightpillar";
-import QuickBooking from "./QuickBooking";
-import Title from "./Title";
-import "../styles/Title.css"
+import LightPillar from "../Lightpillar";
+import QuickBooking from "./Quickbooking/QuickBooking";
+import Title from "../Title";
+import "../../styles/Title.css"
 
 function Hero() {
   return (

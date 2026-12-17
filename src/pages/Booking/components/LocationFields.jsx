@@ -1,6 +1,17 @@
-// src/pages/Booking/components/LocationFields.jsx
-import { MapPin, ArrowUpRight } from "lucide-react";
+
+import {
+  MapPin,
+  ArrowUpRight,
+  ArrowDown,
+  Navigation2,
+  Route,
+} from "lucide-react";
+
 import TripTypeToggle from "./TripTypeToggle";
+import LocationAutocomplete from "../../../components/pages/Hero/Quickbooking/LocationAutocomplete.jsx";
+// D:\Abhi\cab\cab_service2\src\components\pages\Hero\Quickbooking\LocationAutocomplete.jsx
+
+import "../styles/LocationFields.css";
 
 export default function LocationFields({
   tripType,
@@ -9,6 +20,8 @@ export default function LocationFields({
   destination,
   onPickupChange,
   onDestinationChange,
+  onPickupSelect,
+  onDestinationSelect,
   isRoadTrip,
   loading,
   onCalculateRoute,
@@ -17,62 +30,145 @@ export default function LocationFields({
 }) {
   return (
     <div className="location-fields">
-      <TripTypeToggle tripType={tripType} onChange={onTripTypeChange} />
 
-      <label className="booking-location">
-        <span className="booking-dot pickup-dot" />
-        <div>
-          <small>FROM</small>
-          <input
-            type="text"
-            value={pickup}
-            onChange={onPickupChange}
-            placeholder="e.g. Phagwara"
-            autoComplete="off"
-            required
-          />
+      {/* TRIP TYPE */}
+
+      <div className="journey-type-section">
+        <div className="journey-type-heading">
+          <Route size={17} />
+          <span>Choose your journey</span>
         </div>
-      </label>
 
-      <div className="booking-location-line" aria-hidden="true" />
+        <TripTypeToggle
+          tripType={tripType}
+          onChange={onTripTypeChange}
+        />
+      </div>
 
-      <label className="booking-location">
-        <span className="booking-dot destination-dot" />
-        <div>
-          <small>TO</small>
-          <input
-            type="text"
-            value={destination}
-            onChange={onDestinationChange}
-            placeholder="e.g. Jalandhar"
-            autoComplete="off"
-            required
-          />
+      {/* LOCATION INPUTS */}
+
+      <div className="journey-location-card">
+
+        {/* PICKUP */}
+
+        <div className="journey-location-item">
+
+          <div className="journey-icon pickup-icon">
+            <Navigation2 size={19} />
+          </div>
+
+          <div className="journey-input-content">
+
+            <span className="journey-label">
+              PICKUP LOCATION
+            </span>
+
+            <LocationAutocomplete
+              label=""
+              value={pickup}
+              onChange={onPickupChange}
+              onSelect={onPickupSelect}
+              placeholder="Enter your pickup location"
+              allowCurrentLocation={true}
+            />
+
+          </div>
+
         </div>
-      </label>
+
+        {/* CONNECTING LINE */}
+
+        <div className="journey-connector">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        {/* DESTINATION */}
+
+        <div className="journey-location-item">
+
+          <div className="journey-icon destination-icon">
+            <MapPin size={19} />
+          </div>
+
+          <div className="journey-input-content">
+
+            <span className="journey-label">
+              DESTINATION
+            </span>
+
+            <LocationAutocomplete
+              label=""
+              value={destination}
+              onChange={onDestinationChange}
+              onSelect={onDestinationSelect}
+              placeholder="Where would you like to go?"
+            />
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {/* ROUND TRIP INFORMATION */}
 
       {isRoadTrip && (
-        <div className="booking-return-info">
-          <MapPin size={16} />
-          <span>
-            Return journey: {destination || "Destination"} →{" "}
-            {pickup || "Pickup"}
+        <div className="journey-return-card">
+
+          <div className="return-icon">
+            <ArrowDown size={19} />
+          </div>
+
+          <div className="return-content">
+            <strong>Return journey included</strong>
+
+            <span>
+              {destination || "Destination"} → {pickup || "Pickup"}
+            </span>
+          </div>
+
+          <span className="return-badge">
+            Round Trip
           </span>
+
         </div>
       )}
+
+      {/* STATUS */}
+
+      {error && (
+        <div className="journey-message journey-error">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="journey-message journey-success">
+          {success}
+        </div>
+      )}
+
+      {/* CALCULATE ROUTE */}
 
       <button
         type="button"
         className="calculate-route"
         onClick={onCalculateRoute}
-        disabled={loading}
+        disabled={loading || !pickup.trim() || !destination.trim()}
       >
-        {loading ? "Calculating route..." : "Calculate Route"}
-        {!loading && <ArrowUpRight size={17} />}
+        <span>
+          {loading ? "Calculating your route..." : "Calculate Route"}
+        </span>
+
+        {loading ? (
+          <span className="route-loading-dot"></span>
+        ) : (
+          <ArrowUpRight size={19} />
+        )}
       </button>
 
-      {error && <p className="booking-error">{error}</p>}
-      {success && <p className="booking-success">{success}</p>}
     </div>
   );
 }

@@ -7,11 +7,11 @@ import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../firebase";
 
 import "../App.css";
-import QuickBooking from "../components/pages/QuickBooking";
+import QuickBooking from "../components/pages/Hero/Quickbooking/Quickbooking";
 import Service from "../components/pages/Service";
 import About from "../components/pages/About";
 import Testimonials from "../components/pages/Testimonials";
-import Hero from "../components/pages/Hero";
+import Hero from "../components/pages/Hero/Hero";
 import Fleet from "./Fleet";
 import Contact from "./Contact";
 

@@ -14,7 +14,6 @@ import {
   Trash2,
   X,
   CarFront,
-  MapPin,
   Users,
   BriefcaseBusiness,
   IndianRupee,
@@ -22,11 +21,14 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import { db } from "../../firebase";
+import { db, auth } from "../../firebase";
 import "../styles/vehicles.css";
 
 const VEHICLES_COLLECTION = "vehicles";
 const DRIVERS_COLLECTION = "drivers";
+const API_BASE_URL = (
+  import.meta.env.VITE_BACKEND_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 const EMPTY_FORM = {
   name: "",
@@ -35,7 +37,6 @@ const EMPTY_FORM = {
   driverId: "",
   driver: "",
   status: "Available",
-  location: "",
   image: "",
   description: "",
   oneWayPricePerKm: "12",
@@ -119,6 +120,16 @@ function AdminVehicles() {
   const [showForm, setShowForm] = useState(false);
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [vehicleForm, setVehicleForm] = useState({ ...EMPTY_FORM });
+  const [selectedImage, setSelectedImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
 
   useEffect(() => {
     const unsubscribe = onSnapshot(
@@ -141,7 +152,6 @@ function AdminVehicles() {
             driverId: data.driverId || "",
             driver: data.driver || "Unassigned",
             status: data.status || "Available",
-            location: data.location || "",
             image: data.image || "",
             description: data.description || "",
             oneWayPricePerKm: Number(
@@ -217,6 +227,57 @@ function AdminVehicles() {
     });
   }
 
+  function handleImageSelect(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Only JPG, PNG and WEBP images are allowed.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      setError("Image size must not exceed 1 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    setError("");
+    setSelectedImage(file);
+    setImagePreview(URL.createObjectURL(file));
+  }
+
+  async function uploadVehicleImage(file) {
+    const currentUser = auth.currentUser;
+
+    if (!currentUser) {
+      throw new Error("Please login as admin before uploading an image.");
+    }
+
+    const token = await currentUser.getIdToken();
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch(`${API_BASE_URL}/api/vehicles/upload`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Vehicle image upload failed.");
+    }
+
+    return result.imageUrl;
+  }
+
   function handleDriverSelection(event) {
     const selectedId = event.target.value;
     const selectedDriver = drivers.find(
@@ -231,6 +292,8 @@ function AdminVehicles() {
   }
 
   function openAddVehicle() {
+    setSelectedImage(null);
+    setImagePreview("");
     setEditingVehicle(null);
     setVehicleForm({ ...EMPTY_FORM });
     setError("");
@@ -238,6 +301,8 @@ function AdminVehicles() {
   }
 
   function openEditVehicle(vehicle) {
+    setSelectedImage(null);
+    setImagePreview(vehicle.image || "");
     setEditingVehicle(vehicle);
 
     setVehicleForm({
@@ -247,7 +312,6 @@ function AdminVehicles() {
       driverId: vehicle.driverId || "",
       driver: vehicle.driver === "Unassigned" ? "" : vehicle.driver,
       status: vehicle.status,
-      location: vehicle.location,
       image: vehicle.image,
       description: vehicle.description,
       oneWayPricePerKm: String(vehicle.oneWayPricePerKm),
@@ -266,6 +330,8 @@ function AdminVehicles() {
     setShowForm(false);
     setEditingVehicle(null);
     setVehicleForm({ ...EMPTY_FORM });
+    setSelectedImage(null);
+    setImagePreview("");
     setError("");
   }
 
@@ -275,7 +341,6 @@ function AdminVehicles() {
 
     const name = vehicleForm.name.trim();
     const number = vehicleForm.number.trim();
-    const location = vehicleForm.location.trim();
     const image = vehicleForm.image.trim();
 
     const oneWayPricePerKm = Number(vehicleForm.oneWayPricePerKm);
@@ -283,8 +348,8 @@ function AdminVehicles() {
     const passengers = Number(vehicleForm.passengers);
     const luggage = Number(vehicleForm.luggage);
 
-    if (!name || !number || !location) {
-      setError("Please enter the vehicle name, registration number and location.");
+    if (!name || !number) {
+      setError("Please enter the vehicle name and registration number.");
       return;
     }
 
@@ -302,18 +367,6 @@ function AdminVehicles() {
       return;
     }
 
-    if (image) {
-      try {
-        const parsedURL = new URL(image);
-        if (parsedURL.protocol !== "https:" && parsedURL.protocol !== "http:") {
-          throw new Error("Invalid image URL");
-        }
-      } catch {
-        setError("Please enter a valid image URL.");
-        return;
-      }
-    }
-
     const selectedDriverId = vehicleForm.driverId.trim();
     const selectedDriver = selectedDriverId
       ? drivers.find((driver) => driver.firebaseId === selectedDriverId)
@@ -324,31 +377,31 @@ function AdminVehicles() {
       return;
     }
 
-    const vehicleData = {
-      name,
-      number,
-      type: vehicleForm.type,
-      driverId: selectedDriver?.firebaseId || "",
-      driver: selectedDriver?.name || "Unassigned",
-      status: vehicleForm.status,
-      location,
-      image,
-      description: vehicleForm.description.trim(),
-
-      oneWayPricePerKm,
-      roadTripPricePerKm,
-
-      // Backward compatibility: older pages still read pricePerKm.
-      pricePerKm: oneWayPricePerKm,
-
-      passengers,
-      luggage,
-      updatedAt: serverTimestamp(),
-    };
-
     setSaving(true);
 
     try {
+      const finalImage = selectedImage
+        ? await uploadVehicleImage(selectedImage)
+        : image;
+
+      const vehicleData = {
+        name,
+        number,
+        type: vehicleForm.type,
+        driverId: selectedDriver?.firebaseId || "",
+        driver: selectedDriver?.name || "Unassigned",
+        status: vehicleForm.status,
+        image: finalImage,
+        description: vehicleForm.description.trim(),
+        oneWayPricePerKm,
+        roadTripPricePerKm,
+        // Backward compatibility: older pages still read pricePerKm.
+        pricePerKm: oneWayPricePerKm,
+        passengers,
+        luggage,
+        updatedAt: serverTimestamp(),
+      };
+
       const vehicleRef = editingVehicle
         ? doc(db, VEHICLES_COLLECTION, editingVehicle.firebaseId)
         : doc(collection(db, VEHICLES_COLLECTION));
@@ -447,6 +500,8 @@ function AdminVehicles() {
       setShowForm(false);
       setEditingVehicle(null);
       setVehicleForm({ ...EMPTY_FORM });
+      setSelectedImage(null);
+      setImagePreview("");
       setError("");
     } catch (firebaseError) {
       console.error("Error saving vehicle:", firebaseError);
@@ -586,7 +641,6 @@ function AdminVehicles() {
                         <VehicleThumbnail src={vehicle.image} name={vehicle.name} />
                         <div>
                           <strong>{vehicle.name}</strong>
-                          <small>{vehicle.location}</small>
                         </div>
                       </div>
                     </td>
@@ -698,8 +752,7 @@ function AdminVehicles() {
                     <option value="Sedan">Sedan</option>
                     <option value="SUV">SUV</option>
                     <option value="Premium">Premium</option>
-                    <option value="Hatchback">Hatchback</option>
-                    <option value="MUV">MUV</option>
+                    <option value="Mini Bus">Mini Bus</option>
                   </select>
                 </label>
 
@@ -779,28 +832,45 @@ function AdminVehicles() {
                   />
                 </label>
 
-                <label className="vehicles-form-group">
-                  <span><MapPin size={15} /> Current Location *</span>
-                  <input
-                    name="location"
-                    value={vehicleForm.location}
-                    onChange={updateField}
-                    placeholder="e.g. Phagwara"
-                    required
-                  />
-                </label>
+                <div className="vehicles-form-group vehicles-form-full">
+                  <span><ImageIcon size={15} /> Vehicle Image</span>
+                  <div className="vehicles-image-upload">
+                    {imagePreview ? (
+                      <div className="vehicles-image-preview">
+                        <img src={imagePreview} alt="Vehicle preview" />
+                        <button
+                          type="button"
+                          className="vehicles-image-remove"
+                          onClick={() => {
+                            setSelectedImage(null);
+                            setImagePreview("");
+                            setVehicleForm((previous) => ({ ...previous, image: "" }));
+                          }}
+                          disabled={saving}
+                        >
+                          <Trash2 size={15} /> Remove Image
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="vehicles-image-placeholder">
+                        <ImageIcon size={30} />
+                        <p>No vehicle image selected</p>
+                      </div>
+                    )}
 
-                <label className="vehicles-form-group vehicles-form-full">
-                  <span><ImageIcon size={15} /> Vehicle Image URL</span>
-                  <input
-                    name="image"
-                    type="url"
-                    value={vehicleForm.image}
-                    onChange={updateField}
-                    placeholder="https://example.com/vehicle.jpg"
-                  />
-                  <small>Use a publicly accessible direct image URL.</small>
-                </label>
+                    <label className="vehicles-image-upload-btn">
+                      <Plus size={17} />
+                      {imagePreview ? "Replace Image" : "Upload Image"}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleImageSelect}
+                        disabled={saving}
+                      />
+                    </label>
+                    <small>JPG, PNG or WEBP. Maximum size: 1 MB.</small>
+                  </div>
+                </div>
 
                 <label className="vehicles-form-group vehicles-form-full">
                   <span>Description</span>

@@ -1,0 +1,377 @@
+
+/* =========================================
+   LOCATION AUTOCOMPLETE - BASE STYLES
+========================================= */
+
+.location-autocomplete {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+}
+
+.location-autocomplete:focus-within {
+  z-index: 50;
+}
+
+.location-autocomplete > label {
+  display: block;
+  margin: 0;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* =========================================
+   INPUT WRAPPER
+========================================= */
+
+.location-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+
+  padding: 0 10px;
+  box-sizing: border-box;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.location-search-box:focus-within {
+  outline: none;
+}
+
+/* =========================================
+   INPUT
+========================================= */
+
+.location-search-box input {
+  display: block;
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+
+  margin: 0;
+  padding: 7px 0;
+
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+
+  background: transparent !important;
+  color: inherit !important;
+
+  box-shadow: none !important;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  box-sizing: border-box;
+}
+
+.location-search-box input::placeholder {
+  color: currentColor;
+  opacity: 0.5;
+}
+
+/* =========================================
+   LOADING ICON
+========================================= */
+
+.location-loader {
+  display: block;
+  flex: 0 0 auto;
+
+  width: 18px;
+  height: 18px;
+
+  animation: location-spin 1s linear infinite;
+}
+
+@keyframes location-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   CLEAR BUTTON
+========================================= */
+
+.location-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 28px;
+
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 50%;
+
+  background: transparent;
+  color: inherit;
+
+  cursor: pointer;
+  appearance: none;
+}
+
+.location-clear:hover {
+  background: rgba(128, 128, 128, 0.15);
+}
+
+/* =========================================
+   CURRENT LOCATION BUTTON
+========================================= */
+
+.current-location-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 0 auto;
+
+  gap: 8px;
+
+  width: fit-content !important;
+  max-width: 100%;
+  min-width: 0;
+
+  min-height: 34px;
+  height: auto !important;
+
+  margin: 8px 0 0 !important;
+  padding: 7px 11px !important;
+
+  border: 1px solid transparent;
+  border-radius: 30px;
+
+  background: transparent;
+  color: inherit;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+
+  cursor: pointer;
+  appearance: none;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.current-location-button svg {
+  display: block;
+  flex: 0 0 17px;
+
+  width: 17px;
+  height: 17px;
+}
+
+.current-location-button:hover {
+  transform: translateY(-1px);
+}
+
+.current-location-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  transform: none;
+}
+
+/* =========================================
+   CUSTOM GOOGLE MAPS SUGGESTIONS
+========================================= */
+
+.location-suggestions {
+  position: absolute;
+
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+
+  z-index: 9999;
+
+  width: 100%;
+  max-height: 230px;
+
+  padding: 6px;
+  box-sizing: border-box;
+
+  overflow-y: auto;
+
+  background: #fff;
+  color: #333;
+
+  border: 1px solid #e7e4dd;
+  border-radius: 12px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+
+  animation: suggestion-appear 0.2s ease;
+}
+
+@keyframes suggestion-appear {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.location-suggestion {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  gap: 10px;
+
+  margin: 0;
+  padding: 9px;
+
+  border: none;
+  border-bottom: 1px solid #f0eee9;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #333;
+
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+
+  cursor: pointer;
+  appearance: none;
+}
+
+.location-suggestion:last-child {
+  border-bottom: none;
+}
+
+.location-suggestion:hover {
+  background: #f4f2ed;
+}
+
+.suggestion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 32px;
+
+  width: 32px;
+  height: 32px;
+
+  border-radius: 50%;
+
+  background: #ebe9e2;
+  color: #555;
+}
+
+.suggestion-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.suggestion-text {
+  flex: 1;
+  min-width: 0;
+
+  color: #333;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   ERROR
+========================================= */
+
+.location-error {
+  margin: 5px 0 0;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   GOOGLE PLACES NATIVE DROPDOWN
+========================================= */
+
+.pac-container {
+  z-index: 99999 !important;
+
+  font-family: inherit;
+
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.location-suggestions::-webkit-scrollbar {
+  width: 5px;
+}
+
+.location-suggestions::-webkit-scrollbar-thumb {
+  background: #bbb;
+  border-radius: 10px;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 650px) {
+  .location-search-box input {
+    font-size: 14px;
+  }
+
+  .location-suggestion {
+    min-height: 46px;
+  }
+}

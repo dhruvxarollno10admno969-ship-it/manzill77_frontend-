@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
-import {
-  ArrowUpRight,
-  Users,
-  BriefcaseBusiness,
-  CarFront,
-} from "lucide-react";
+import { ArrowUpRight, Users, BriefcaseBusiness, CarFront } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { db } from "../firebase";
@@ -28,7 +23,7 @@ function Fleet() {
           snapshot.docs.map((item) => ({
             id: item.id,
             ...item.data(),
-          }))
+          })),
         );
 
         setLoading(false);
@@ -38,7 +33,7 @@ function Fleet() {
         console.error("Fleet Firestore error:", firebaseError);
         setError("Unable to load vehicles. Please try again later.");
         setLoading(false);
-      }
+      },
     );
 
     return () => unsubscribe();
@@ -58,17 +53,11 @@ function Fleet() {
         />
 
         {/* LOADING STATE */}
-        {loading && (
-          <div className="fleet-message">
-            Loading our fleet...
-          </div>
-        )}
+        {loading && <div className="fleet-message">Loading our fleet...</div>}
 
         {/* ERROR STATE */}
         {!loading && error && (
-          <div className="fleet-message fleet-error">
-            {error}
-          </div>
+          <div className="fleet-message fleet-error">{error}</div>
         )}
 
         {/* EMPTY STATE */}
@@ -79,8 +68,8 @@ function Fleet() {
             <h2>Our fleet is getting ready.</h2>
 
             <p>
-              New vehicles will appear here when they are added
-              through the MANZILL 77 admin panel.
+              New vehicles will appear here when they are added through the
+              MANZILL 77 admin panel.
             </p>
           </div>
         )}
@@ -90,9 +79,7 @@ function Fleet() {
           <div className="fleet-grid">
             {vehicles.map((vehicle, index) => (
               <article
-                className={`fleet-card ${
-                  index === 0 ? "featured" : ""
-                }`}
+                className={`fleet-card ${index === 0 ? "featured" : ""}`}
                 key={vehicle.id}
               >
                 {/* VEHICLE IMAGE */}
@@ -114,26 +101,18 @@ function Fleet() {
                   )}
 
                   {vehicle.category && (
-                    <span className="fleet-tag">
-                      {vehicle.category}
-                    </span>
+                    <span className="fleet-tag">{vehicle.category}</span>
                   )}
 
-                  <span className="fleet-image-number">
-                    777
-                  </span>
+                  <span className="fleet-image-number">77</span>
                 </div>
 
                 {/* VEHICLE NAME AND PRICE */}
                 <div className="fleet-info">
                   <div className="fleet-title-group">
-                    <span className="fleet-type">
-                      MANZILL COLLECTION
-                    </span>
+                    <span className="fleet-type">MANZILL COLLECTION</span>
 
-                    <h2>
-                      {vehicle.name || vehicle.type || "Vehicle"}
-                    </h2>
+                    <h2>{vehicle.name || vehicle.type || "Vehicle"}</h2>
                   </div>
 
                   <p className="fleet-price">
@@ -144,9 +123,7 @@ function Fleet() {
 
                 {/* DESCRIPTION */}
                 {vehicle.description && (
-                  <p className="fleet-description">
-                    {vehicle.description}
-                  </p>
+                  <p className="fleet-description">{vehicle.description}</p>
                 )}
 
                 {/* VEHICLE FEATURES */}
@@ -186,9 +163,7 @@ function Fleet() {
                       <ArrowUpRight size={17} />
                     </Link>
                   ) : (
-                    <span className="fleet-unavailable">
-                      Unavailable
-                    </span>
+                    <span className="fleet-unavailable">Unavailable</span>
                   )}
                 </div>
               </article>

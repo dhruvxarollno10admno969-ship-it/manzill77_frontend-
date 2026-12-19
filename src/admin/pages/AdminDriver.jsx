@@ -13,7 +13,7 @@ import {
   runTransaction,
 } from "firebase/firestore";
 
-import { db } from "../../firebase";
+import { auth, db } from "../../firebase";
 
 const AdminDrivers = () => {
   // =========================================================
@@ -22,7 +22,6 @@ const AdminDrivers = () => {
 
   const [drivers, setDrivers] = useState([]);
   const [vehicles, setVehicles] = useState([]);
-
   const [search, setSearch] = useState("");
 
   const [selectedDriver, setSelectedDriver] = useState(null);
@@ -37,9 +36,9 @@ const AdminDrivers = () => {
   const [deletingDriver, setDeletingDriver] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
-  // =========================================================
-  // ADD DRIVER FORM
-  // =========================================================
+  const [licenceFile, setLicenceFile] = useState(null);
+  const [licencePreview, setLicencePreview] = useState("");
+  const [uploadError, setUploadError] = useState("");
 
   const [newDriver, setNewDriver] = useState({
     name: "",
@@ -47,6 +46,18 @@ const AdminDrivers = () => {
     phone: "",
     status: "Active",
   });
+
+  // =========================================================
+  // CLEAN UP PREVIEW URL
+  // =========================================================
+
+  useEffect(() => {
+    return () => {
+      if (licencePreview) {
+        URL.revokeObjectURL(licencePreview);
+      }
+    };
+  }, [licencePreview]);
 
   // =========================================================
   // REAL-TIME DRIVERS
@@ -61,16 +72,13 @@ const AdminDrivers = () => {
 
           return {
             firebaseId: firebaseDoc.id,
-
             id: data.id || "N/A",
             name: data.name || "",
             email: data.email || "",
             phone: data.phone || "",
+            licenceImage: data.licenceImage || "",
             status: data.status || "Inactive",
-
-            // Firestore vehicle document ID
             vehicleId: data.vehicleId || "",
-
             joined: data.joined || "",
             createdAt: data.createdAt || null,
           };
@@ -79,7 +87,6 @@ const AdminDrivers = () => {
         driverList.sort((a, b) => {
           const aTime = a.createdAt?.seconds || 0;
           const bTime = b.createdAt?.seconds || 0;
-
           return bTime - aTime;
         });
 
@@ -91,11 +98,11 @@ const AdminDrivers = () => {
         console.error("Firebase drivers listener error:", error);
 
         setFirebaseError(
-          "Unable to load drivers from Firebase. Please check your Firebase configuration and Firestore rules."
+          "Unable to load drivers from Firebase. Please check your Firebase configuration and Firestore rules.",
         );
 
         setLoading(false);
-      }
+      },
     );
 
     return () => unsubscribe();
@@ -114,18 +121,14 @@ const AdminDrivers = () => {
 
           return {
             firebaseId: firebaseDoc.id,
-
             id: data.id || "",
             name: data.name || "",
             number: data.number || "",
             type: data.type || "Sedan",
-
             driverId: data.driverId || "",
             driver: data.driver || "Unassigned",
-
             status: data.status || "Available",
             location: data.location || "",
-
             createdAt: data.createdAt || null,
           };
         });
@@ -134,7 +137,7 @@ const AdminDrivers = () => {
       },
       (error) => {
         console.error("Firebase vehicles listener error:", error);
-      }
+      },
     );
 
     return () => unsubscribe();
@@ -149,13 +152,13 @@ const AdminDrivers = () => {
 
     return (
       vehicles.find(
-        (vehicle) => vehicle.firebaseId === driver.vehicleId
+        (vehicle) => vehicle.firebaseId === driver.vehicleId,
       ) || null
     );
   };
 
   // =========================================================
-  // DRIVER DATA WITH VEHICLES
+  // DRIVERS WITH VEHICLES
   // =========================================================
 
   const driversWithVehicles = drivers.map((driver) => {
@@ -177,7 +180,7 @@ const AdminDrivers = () => {
     if (!selectedDriver) return;
 
     const latestDriver = driversWithVehicles.find(
-      (driver) => driver.firebaseId === selectedDriver.firebaseId
+      (driver) => driver.firebaseId === selectedDriver.firebaseId,
     );
 
     if (latestDriver) {
@@ -213,7 +216,7 @@ const AdminDrivers = () => {
   const totalDrivers = drivers.length;
 
   const activeDrivers = drivers.filter(
-    (driver) => driver.status === "Active"
+    (driver) => driver.status === "Active",
   ).length;
 
   const inactiveDrivers = totalDrivers - activeDrivers;
@@ -235,7 +238,7 @@ const AdminDrivers = () => {
   };
 
   // =========================================================
-  // GENERATE NEXT DRIVER ID
+  // GENERATE DRIVER ID
   // =========================================================
 
   const generateDriverId = () => {
@@ -245,15 +248,60 @@ const AdminDrivers = () => {
       const match = String(driver.id).match(/^DRV-(\d+)$/);
 
       if (match) {
-        const number = parseInt(match[1], 10);
-
-        if (number > highestNumber) {
-          highestNumber = number;
-        }
+        highestNumber = Math.max(
+          highestNumber,
+          parseInt(match[1], 10),
+        );
       }
     });
 
     return `DRV-${String(highestNumber + 1).padStart(3, "0")}`;
+  };
+
+  // =========================================================
+  // RESET LICENCE
+  // =========================================================
+
+  const resetLicence = () => {
+    setLicenceFile(null);
+    setLicencePreview("");
+    setUploadError("");
+  };
+
+  // =========================================================
+  // LICENCE FILE VALIDATION
+  // =========================================================
+
+  const handleLicenceChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setUploadError(
+        "Only JPG, PNG and WEBP images are allowed.",
+      );
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      setUploadError(
+        "Driving licence image must be 1 MB or smaller.",
+      );
+      e.target.value = "";
+      return;
+    }
+
+    setUploadError("");
+    setLicenceFile(file);
+    setLicencePreview(URL.createObjectURL(file));
   };
 
   // =========================================================
@@ -270,15 +318,73 @@ const AdminDrivers = () => {
     const phone = newDriver.phone.trim();
 
     if (!name || !email || !phone) {
-      alert("Please fill in all driver fields.");
+      setUploadError("Please fill in all driver fields.");
+      return;
+    }
+
+    if (!licenceFile) {
+      setUploadError(
+        "Please upload the driver's driving licence photo.",
+      );
       return;
     }
 
     try {
       setSavingDriver(true);
+      setUploadError("");
 
-      const driverId = generateDriverId();
+      const currentUser = auth.currentUser;
 
+      if (!currentUser) {
+        throw new Error(
+          "Admin session expired. Please sign in again.",
+        );
+      }
+
+      // Firebase authentication token
+      const idToken = await currentUser.getIdToken();
+
+      // Prepare image upload
+      const formData = new FormData();
+      formData.append("image", licenceFile);
+
+      const apiBaseUrl = (
+        import.meta.env.VITE_API_URL || "http://localhost:5000"
+      ).replace(/\/+$/, "");
+
+      // Upload licence to Express backend
+      const uploadResponse = await fetch(
+        `${apiBaseUrl}/api/drivers/upload-licence`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+          },
+          body: formData,
+        },
+      );
+
+      let uploadResult;
+
+      try {
+        uploadResult = await uploadResponse.json();
+      } catch {
+        throw new Error(
+          "The server returned an invalid upload response.",
+        );
+      }
+
+      if (
+        !uploadResponse.ok ||
+        !uploadResult.success ||
+        !uploadResult.imageUrl
+      ) {
+        throw new Error(
+          uploadResult.message || "Driving licence upload failed.",
+        );
+      }
+
+      // Generate driver details
       const today = new Date();
 
       const joined = today.toLocaleDateString("en-GB", {
@@ -287,16 +393,17 @@ const AdminDrivers = () => {
         year: "numeric",
       });
 
+      const driverId = generateDriverId();
+
+      // Save driver to Firestore
       await addDoc(collection(db, "drivers"), {
         id: driverId,
         name,
         email,
         phone,
+        licenceImage: uploadResult.imageUrl,
         status: newDriver.status,
-
-        // New drivers are never assigned automatically.
         vehicleId: "",
-
         joined,
         createdAt: serverTimestamp(),
       });
@@ -308,11 +415,14 @@ const AdminDrivers = () => {
         status: "Active",
       });
 
+      resetLicence();
       setShowAddDriver(false);
     } catch (error) {
       console.error("Error adding driver:", error);
 
-      alert("Failed to add driver. Please try again.");
+      setUploadError(
+        error.message || "Failed to add driver. Please try again.",
+      );
     } finally {
       setSavingDriver(false);
     }
@@ -320,7 +430,6 @@ const AdminDrivers = () => {
 
   // =========================================================
   // DELETE DRIVER
-  // SYNCHRONIZE VEHICLE ASSIGNMENT
   // =========================================================
 
   const handleDelete = async () => {
@@ -332,11 +441,10 @@ const AdminDrivers = () => {
       const driverRef = doc(
         db,
         "drivers",
-        driverToDelete.firebaseId
+        driverToDelete.firebaseId,
       );
 
       await runTransaction(db, async (transaction) => {
-        // READ DRIVER
         const driverSnapshot = await transaction.get(driverRef);
 
         if (!driverSnapshot.exists()) {
@@ -344,26 +452,16 @@ const AdminDrivers = () => {
         }
 
         const driverData = driverSnapshot.data();
-
         const assignedVehicleId = driverData.vehicleId || "";
 
         let vehicleRef = null;
         let vehicleSnapshot = null;
 
-        // READ ASSIGNED VEHICLE
         if (assignedVehicleId) {
-          vehicleRef = doc(
-            db,
-            "vehicles",
-            assignedVehicleId
-          );
-
+          vehicleRef = doc(db, "vehicles", assignedVehicleId);
           vehicleSnapshot = await transaction.get(vehicleRef);
         }
 
-        // ALL READS ARE COMPLETE. NOW WRITE.
-
-        // Unassign vehicle only if it belongs to this driver.
         if (
           vehicleSnapshot?.exists() &&
           vehicleSnapshot.data().driverId === driverToDelete.firebaseId
@@ -375,7 +473,6 @@ const AdminDrivers = () => {
           });
         }
 
-        // Delete driver.
         transaction.delete(driverRef);
       });
 
@@ -386,14 +483,12 @@ const AdminDrivers = () => {
       }
 
       setDriverToDelete(null);
-
     } catch (error) {
       console.error("Error deleting driver:", error);
 
       alert(
-        error.message || "Failed to remove driver. Please try again."
+        error.message || "Failed to remove driver. Please try again.",
       );
-
     } finally {
       setDeletingDriver(false);
     }
@@ -412,16 +507,12 @@ const AdminDrivers = () => {
       const newStatus =
         driver.status === "Active" ? "Inactive" : "Active";
 
-      await updateDoc(
-        doc(db, "drivers", driver.firebaseId),
-        {
-          status: newStatus,
-          updatedAt: serverTimestamp(),
-        }
-      );
+      await updateDoc(doc(db, "drivers", driver.firebaseId), {
+        status: newStatus,
+        updatedAt: serverTimestamp(),
+      });
     } catch (error) {
       console.error("Error updating driver status:", error);
-
       alert("Failed to update driver status.");
     } finally {
       setUpdatingStatus(false);
@@ -440,6 +531,7 @@ const AdminDrivers = () => {
       status: "Active",
     });
 
+    resetLicence();
     setShowAddDriver(true);
   };
 
@@ -451,6 +543,7 @@ const AdminDrivers = () => {
     if (savingDriver) return;
 
     setShowAddDriver(false);
+    resetLicence();
   };
 
   // =========================================================
@@ -459,7 +552,6 @@ const AdminDrivers = () => {
 
   return (
     <div className="driver-content">
-
       {/* HEADER */}
 
       <div className="driver-page-header">
@@ -470,9 +562,7 @@ const AdminDrivers = () => {
 
           <h1>Drivers</h1>
 
-          <p>
-            Manage and view all registered drivers.
-          </p>
+          <p>Manage and view all registered drivers.</p>
         </div>
 
         <div className="driver-total">
@@ -483,37 +573,12 @@ const AdminDrivers = () => {
 
       {/* SUMMARY */}
 
-      <div
-        style={{
-          display: "flex",
-          gap: "12px",
-          marginBottom: "20px",
-          flexWrap: "wrap",
-        }}
-      >
-        <div
-          style={{
-            padding: "10px 16px",
-            borderRadius: "10px",
-            background: "#ecfdf3",
-            color: "#087443",
-            fontSize: "13px",
-            fontWeight: "600",
-          }}
-        >
+      <div className="driver-summary">
+        <div className="driver-summary-active">
           ● {activeDrivers} Active Drivers
         </div>
 
-        <div
-          style={{
-            padding: "10px 16px",
-            borderRadius: "10px",
-            background: "#f3f4f6",
-            color: "#6b7280",
-            fontSize: "13px",
-            fontWeight: "600",
-          }}
-        >
+        <div className="driver-summary-inactive">
           ● {inactiveDrivers} Inactive Drivers
         </div>
       </div>
@@ -521,32 +586,14 @@ const AdminDrivers = () => {
       {/* FIREBASE ERROR */}
 
       {firebaseError && (
-        <div
-          style={{
-            padding: "14px 16px",
-            marginBottom: "18px",
-            borderRadius: "10px",
-            background: "#fef2f2",
-            border: "1px solid #fecaca",
-            color: "#b91c1c",
-            fontSize: "14px",
-          }}
-        >
+        <div className="driver-error">
           {firebaseError}
         </div>
       )}
 
       {/* TOOLBAR */}
 
-      <div
-        className="driver-tools"
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: "12px",
-          alignItems: "center",
-        }}
-      >
+      <div className="driver-tools">
         <div className="driver-search">
           <span>⌕</span>
 
@@ -560,18 +607,8 @@ const AdminDrivers = () => {
 
         <button
           type="button"
+          className="driver-add-button"
           onClick={openAddDriver}
-          style={{
-            border: "none",
-            background: "#111111",
-            color: "#ffffff",
-            borderRadius: "9px",
-            padding: "12px 18px",
-            fontSize: "14px",
-            fontWeight: "600",
-            cursor: "pointer",
-            whiteSpace: "nowrap",
-          }}
         >
           + Add Driver
         </button>
@@ -580,27 +617,18 @@ const AdminDrivers = () => {
       {/* TABLE */}
 
       <div className="driver-table-card">
-
         <div className="driver-table-scroll">
-
           {loading ? (
-            <div
-              style={{
-                padding: "60px 20px",
-                textAlign: "center",
-                color: "#6b7280",
-              }}
-            >
+            <div className="driver-loading">
               Loading drivers...
             </div>
           ) : (
             <table className="driver-table">
-
               <thead>
                 <tr>
                   <th>DRIVER ID</th>
                   <th>DRIVER</th>
-                  <th>EMAIL</th>
+                  <th>DRIVING LICENCE</th>
                   <th>PHONE</th>
                   <th>VEHICLE</th>
                   <th>STATUS</th>
@@ -609,7 +637,6 @@ const AdminDrivers = () => {
               </thead>
 
               <tbody>
-
                 {filteredDrivers.length === 0 ? (
                   <tr>
                     <td colSpan="7" className="driver-empty">
@@ -631,7 +658,6 @@ const AdminDrivers = () => {
                       className="driver-row"
                       onClick={() => setSelectedDriver(driver)}
                     >
-
                       <td>
                         <span className="driver-id">
                           {driver.id}
@@ -652,9 +678,27 @@ const AdminDrivers = () => {
                       </td>
 
                       <td>
-                        <span className="driver-email">
-                          {driver.email}
-                        </span>
+                        {driver.licenceImage ? (
+                          <button
+                            type="button"
+                            className="driver-licence-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+
+                              window.open(
+                                driver.licenceImage,
+                                "_blank",
+                                "noopener,noreferrer",
+                              );
+                            }}
+                          >
+                            View Licence ↗
+                          </button>
+                        ) : (
+                          <span className="driver-licence-missing">
+                            Not uploaded
+                          </span>
+                        )}
                       </td>
 
                       <td>
@@ -670,7 +714,6 @@ const AdminDrivers = () => {
                               <strong>
                                 {driver.assignedVehicle.name}
                               </strong>
-
                               <span>
                                 {driver.assignedVehicle.number}
                               </span>
@@ -719,23 +762,18 @@ const AdminDrivers = () => {
                           </button>
                         </div>
                       </td>
-
                     </tr>
                   ))
                 )}
-
               </tbody>
-
             </table>
           )}
-
         </div>
 
         <div className="driver-table-footer">
-          Showing <strong>{filteredDrivers.length}</strong>{" "}
-          of <strong>{drivers.length}</strong> drivers
+          Showing <strong>{filteredDrivers.length}</strong> of{" "}
+          <strong>{drivers.length}</strong> drivers
         </div>
-
       </div>
 
       {/* DRIVER DETAILS DRAWER */}
@@ -748,7 +786,6 @@ const AdminDrivers = () => {
           ></div>
 
           <aside className="driver-drawer drawer-open">
-
             <div className="drawer-header">
               <div>
                 <span>DRIVER DETAILS</span>
@@ -789,13 +826,12 @@ const AdminDrivers = () => {
               </span>
             </div>
 
-            {/* CONTACT */}
+            {/* CONTACT INFORMATION */}
 
             <div className="drawer-section">
               <h4>Contact Information</h4>
 
               <div className="drawer-info">
-
                 <div className="drawer-info-item">
                   <span>Email</span>
                   <strong>{selectedDriver.email}</strong>
@@ -805,8 +841,36 @@ const AdminDrivers = () => {
                   <span>Phone</span>
                   <strong>{selectedDriver.phone}</strong>
                 </div>
-
               </div>
+            </div>
+
+            {/* DRIVING LICENCE */}
+
+            <div className="drawer-section">
+              <h4>Driving Licence</h4>
+
+              {selectedDriver.licenceImage ? (
+                <a
+                  href={selectedDriver.licenceImage}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="drawer-licence-link"
+                >
+                  <img
+                    src={selectedDriver.licenceImage}
+                    alt={`${selectedDriver.name} driving licence`}
+                    className="drawer-licence-image"
+                  />
+
+                  <span>
+                    Click image to view full size ↗
+                  </span>
+                </a>
+              ) : (
+                <p className="drawer-licence-empty">
+                  No driving licence uploaded.
+                </p>
+              )}
             </div>
 
             {/* VEHICLE */}
@@ -815,10 +879,8 @@ const AdminDrivers = () => {
               <h4>Assigned Vehicle</h4>
 
               <div className="drawer-info">
-
                 <div className="drawer-info-item">
                   <span>Vehicle</span>
-
                   <strong>
                     {selectedDriver.assignedVehicle?.name ||
                       "Unassigned"}
@@ -827,7 +889,6 @@ const AdminDrivers = () => {
 
                 <div className="drawer-info-item">
                   <span>Vehicle Number</span>
-
                   <strong>
                     {selectedDriver.assignedVehicle?.number || "—"}
                   </strong>
@@ -835,7 +896,6 @@ const AdminDrivers = () => {
 
                 <div className="drawer-info-item">
                   <span>Vehicle Type</span>
-
                   <strong>
                     {selectedDriver.assignedVehicle?.type || "—"}
                   </strong>
@@ -843,12 +903,10 @@ const AdminDrivers = () => {
 
                 <div className="drawer-info-item">
                   <span>Vehicle Status</span>
-
                   <strong>
                     {selectedDriver.assignedVehicle?.status || "—"}
                   </strong>
                 </div>
-
               </div>
             </div>
 
@@ -858,7 +916,6 @@ const AdminDrivers = () => {
               <h4>Account Information</h4>
 
               <div className="drawer-info">
-
                 <div className="drawer-info-item">
                   <span>Driver ID</span>
                   <strong>{selectedDriver.id}</strong>
@@ -868,14 +925,12 @@ const AdminDrivers = () => {
                   <span>Joined</span>
                   <strong>{selectedDriver.joined || "—"}</strong>
                 </div>
-
               </div>
             </div>
 
             {/* ACTIONS */}
 
             <div className="drawer-actions">
-
               <button
                 type="button"
                 className="drawer-edit-btn"
@@ -896,9 +951,7 @@ const AdminDrivers = () => {
               >
                 Remove Driver
               </button>
-
             </div>
-
           </aside>
         </>
       )}
@@ -907,90 +960,39 @@ const AdminDrivers = () => {
 
       {showAddDriver && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.45)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: "20px",
-          }}
+          className="add-driver-overlay"
           onClick={closeAddDriver}
         >
-
           <div
-            style={{
-              width: "100%",
-              maxWidth: "520px",
-              background: "#ffffff",
-              borderRadius: "16px",
-              padding: "26px",
-              boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
-            }}
+            className="add-driver-modal"
             onClick={(e) => e.stopPropagation()}
           >
-
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "22px",
-              }}
-            >
-
+            <div className="add-driver-header">
               <div>
-                <span
-                  style={{
-                    fontSize: "11px",
-                    fontWeight: "700",
-                    letterSpacing: "1.5px",
-                    color: "#7a8ca3",
-                  }}
-                >
-                  DRIVER MANAGEMENT
-                </span>
-
-                <h2
-                  style={{
-                    margin: "5px 0 0",
-                    fontSize: "24px",
-                    color: "#111827",
-                  }}
-                >
-                  Add Driver
-                </h2>
+                <span>DRIVER MANAGEMENT</span>
+                <h2>Add Driver</h2>
               </div>
 
               <button
                 type="button"
+                className="add-driver-close"
                 onClick={closeAddDriver}
-                style={{
-                  border: "none",
-                  background: "#f3f4f6",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  fontSize: "22px",
-                  cursor: "pointer",
-                }}
+                disabled={savingDriver}
               >
                 ×
               </button>
-
             </div>
 
             <form onSubmit={handleAddDriver}>
+              {/* NAME */}
 
-              <div style={formGroupStyle}>
-                <label style={labelStyle}>
+              <div className="driver-form-group">
+                <label htmlFor="driver-name">
                   Driver Name
                 </label>
 
                 <input
-                  style={inputStyle}
+                  id="driver-name"
                   type="text"
                   placeholder="Enter driver name"
                   value={newDriver.name}
@@ -1004,11 +1006,15 @@ const AdminDrivers = () => {
                 />
               </div>
 
-              <div style={formGroupStyle}>
-                <label style={labelStyle}>Email</label>
+              {/* EMAIL */}
+
+              <div className="driver-form-group">
+                <label htmlFor="driver-email">
+                  Email
+                </label>
 
                 <input
-                  style={inputStyle}
+                  id="driver-email"
                   type="email"
                   placeholder="driver@example.com"
                   value={newDriver.email}
@@ -1022,11 +1028,15 @@ const AdminDrivers = () => {
                 />
               </div>
 
-              <div style={formGroupStyle}>
-                <label style={labelStyle}>Phone</label>
+              {/* PHONE */}
+
+              <div className="driver-form-group">
+                <label htmlFor="driver-phone">
+                  Phone
+                </label>
 
                 <input
-                  style={inputStyle}
+                  id="driver-phone"
                   type="text"
                   placeholder="+91 98765 43210"
                   value={newDriver.phone}
@@ -1040,11 +1050,77 @@ const AdminDrivers = () => {
                 />
               </div>
 
-              <div style={formGroupStyle}>
-                <label style={labelStyle}>Status</label>
+              {/* DRIVING LICENCE UPLOAD */}
+
+              <div className="driver-form-group">
+                <label>Driving Licence Photo</label>
+
+                <div className="licence-upload-box">
+                  <input
+                    id="licence-upload"
+                    className="licence-file-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleLicenceChange}
+                  />
+
+                  <label
+                    htmlFor="licence-upload"
+                    className="licence-upload-button"
+                  >
+                    <span className="licence-upload-icon">
+                      ↑
+                    </span>
+
+                    <span>
+                      {licenceFile
+                        ? "Change Licence Photo"
+                        : "Choose Licence Photo"}
+                    </span>
+                  </label>
+
+                  <p className="licence-upload-hint">
+                    JPG, PNG or WEBP · Maximum size 1 MB
+                  </p>
+
+                  {licenceFile && (
+                    <div className="licence-selected-file">
+                      <span className="licence-file-name">
+                        {licenceFile.name}
+                      </span>
+
+                      <span className="licence-file-size">
+                        {(licenceFile.size / 1024).toFixed(0)} KB
+                      </span>
+                    </div>
+                  )}
+
+                  {licencePreview && (
+                    <div className="licence-preview">
+                      <img
+                        src={licencePreview}
+                        alt="Driving licence preview"
+                      />
+                    </div>
+                  )}
+
+                  {uploadError && (
+                    <p className="licence-upload-error">
+                      {uploadError}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* STATUS */}
+
+              <div className="driver-form-group">
+                <label htmlFor="driver-status">
+                  Status
+                </label>
 
                 <select
-                  style={inputStyle}
+                  id="driver-status"
                   value={newDriver.status}
                   onChange={(e) =>
                     setNewDriver({
@@ -1058,91 +1134,46 @@ const AdminDrivers = () => {
                 </select>
               </div>
 
-              <div
-                style={{
-                  padding: "12px 14px",
-                  borderRadius: "8px",
-                  background: "#f8fafc",
-                  marginBottom: "20px",
-                  fontSize: "13px",
-                  color: "#64748b",
-                }}
-              >
+              {/* VEHICLE INFORMATION */}
+
+              <div className="driver-form-note">
                 This driver will initially have
-                <strong style={{ color: "#111827" }}>
-                  {" "}no vehicle assigned.
-                </strong>
-
+                <strong> no vehicle assigned.</strong>
                 <br />
-
                 You can manually assign a vehicle from the Vehicles page.
               </div>
 
-              <div
-                style={{
-                  padding: "12px 14px",
-                  borderRadius: "8px",
-                  background: "#f8fafc",
-                  marginBottom: "20px",
-                  fontSize: "13px",
-                  color: "#64748b",
-                }}
-              >
-                Driver ID will be automatically generated as{" "}
+              {/* DRIVER ID */}
 
-                <strong style={{ color: "#111827" }}>
-                  {generateDriverId()}
-                </strong>
+              <div className="driver-form-note">
+                Driver ID will be automatically generated as{" "}
+                <strong>{generateDriverId()}</strong>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "flex-end",
-                  gap: "10px",
-                }}
-              >
+              {/* FORM ACTIONS */}
 
+              <div className="add-driver-actions">
                 <button
                   type="button"
+                  className="add-driver-cancel"
                   onClick={closeAddDriver}
                   disabled={savingDriver}
-                  style={{
-                    border: "1px solid #e5e7eb",
-                    background: "#ffffff",
-                    color: "#374151",
-                    padding: "11px 18px",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                    cursor: "pointer",
-                  }}
                 >
                   Cancel
                 </button>
 
                 <button
                   type="submit"
+                  className="add-driver-submit"
                   disabled={savingDriver}
-                  style={{
-                    border: "none",
-                    background: "#111111",
-                    color: "#ffffff",
-                    padding: "11px 20px",
-                    borderRadius: "8px",
-                    fontWeight: "600",
-                    cursor: savingDriver ? "not-allowed" : "pointer",
-                    opacity: savingDriver ? 0.6 : 1,
-                  }}
                 >
-                  {savingDriver ? "Adding..." : "Add Driver"}
+                  {savingDriver
+                    ? "Uploading & Adding..."
+                    : "Add Driver"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
       )}
 
@@ -1150,19 +1181,14 @@ const AdminDrivers = () => {
 
       {driverToDelete && (
         <div className="delete-modal-overlay">
-
           <div className="delete-modal">
-
-            <div className="delete-icon">
-              !
-            </div>
+            <div className="delete-icon">!</div>
 
             <h3>Remove Driver?</h3>
 
             <p>
               Are you sure you want to remove{" "}
               <strong>{driverToDelete.name}</strong>?
-
               <br />
 
               {getDriverVehicle(driverToDelete) && (
@@ -1177,7 +1203,6 @@ const AdminDrivers = () => {
             </p>
 
             <div className="delete-modal-actions">
-
               <button
                 type="button"
                 className="cancel-delete"
@@ -1195,44 +1220,12 @@ const AdminDrivers = () => {
               >
                 {deletingDriver ? "Removing..." : "Remove Driver"}
               </button>
-
             </div>
-
           </div>
-
         </div>
       )}
-
     </div>
   );
-};
-
-// =========================================================
-// FORM STYLES
-// =========================================================
-
-const formGroupStyle = {
-  marginBottom: "15px",
-};
-
-const labelStyle = {
-  display: "block",
-  fontSize: "12px",
-  fontWeight: "600",
-  color: "#374151",
-  marginBottom: "7px",
-};
-
-const inputStyle = {
-  width: "100%",
-  boxSizing: "border-box",
-  border: "1px solid #e5e7eb",
-  borderRadius: "8px",
-  padding: "11px 12px",
-  fontSize: "14px",
-  color: "#111827",
-  outline: "none",
-  background: "#ffffff",
 };
 
 export default AdminDrivers;

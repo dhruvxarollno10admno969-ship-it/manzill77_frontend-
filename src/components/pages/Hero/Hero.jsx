@@ -1,19 +1,29 @@
+import { lazy, Suspense } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import LightPillar from "../Lightpillar";
 import QuickBooking from "./Quickbooking/QuickBooking";
 import Title from "../Title";
 import "../../styles/Title.css"
+
+// The WebGL background pulls in three.js (~500 KB). Load it after the page
+// is interactive, and skip it entirely for users who prefer reduced motion.
+const LightPillar = lazy(() => import("../Lightpillar"));
+
+const prefersReducedMotion =
+  typeof window !== "undefined" &&
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 function Hero() {
   return (
     <section className="hero-wrapper" id="home">
       {/* LIGHT PILLAR BACKGROUND */}
       <div className="hero-pillar" aria-hidden="true">
+        {!prefersReducedMotion && (
+        <Suspense fallback={null}>
         <LightPillar
-          topColor="#5227FF"
-          bottomColor="#FF9FFC"
+          topColor="#6282ff"
+          bottomColor="#0000ff"
           intensity={0.85}
           rotationSpeed={0.3}
           glowAmount={0.002}
@@ -25,6 +35,8 @@ function Hero() {
           mixBlendMode="screen"
           quality="high"
         />
+        </Suspense>
+        )}
       </div>
 
       {/* DARK OVERLAY */}

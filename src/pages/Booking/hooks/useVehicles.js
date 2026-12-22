@@ -4,9 +4,9 @@ import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../../../firebase";
 import { normalizeVehicle, isVehicleBookable } from "../utils/vehicleHelpers";
 
-export function useVehicles() {
+export function useVehicles(preferredId = "") {
   const [vehicles, setVehicles] = useState([]);
-  const [vehicleId, setVehicleId] = useState("");
+  const [vehicleId, setVehicleId] = useState(preferredId || "");
   const [vehiclesLoading, setVehiclesLoading] = useState(true);
   const [vehiclesError, setVehiclesError] = useState("");
 
@@ -24,7 +24,7 @@ export function useVehicles() {
         setVehicleId((currentId) =>
           list.some((v) => v.id === currentId)
             ? currentId
-            : list[0]?.id || ""
+            : list.find((v) => v.id === preferredId)?.id || list[0]?.id || ""
         );
 
         setVehiclesLoading(false);
@@ -39,7 +39,7 @@ export function useVehicles() {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [preferredId]);
 
   const selectedVehicle =
     vehicles.find((v) => v.id === vehicleId) || null;

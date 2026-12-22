@@ -8,6 +8,8 @@ import {
   query,
   deleteDoc,
   doc,
+  updateDoc,
+  serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../../firebase";
@@ -20,6 +22,8 @@ import {
   CalendarDays,
   UserRound,
   Trash2,
+  CircleCheck,
+  RotateCcw,
 } from "lucide-react";
 
 import "./AdminFeedback.css";
@@ -29,40 +33,46 @@ function AdminFeedback() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [updatingId, setUpdatingId] = useState(null);
+  const [statusFilter, setStatusFilter] = useState("all");
 
   // ================= FETCH CONTACT ENQUIRIES =================
 
+  const loadEnquiries = async () => {
+    const snapshot = await getDocs(
+      query(collection(db, "contactEnquiries"), orderBy("createdAt", "desc"))
+    );
+    return snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+  };
+
+  const handleLoadError = (err) => {
+    console.error("Error loading contact enquiries:", err);
+    setError(err.message || "Unable to load contact enquiries.");
+  };
+
+  // Refresh button
   const fetchFeedback = async () => {
+    setLoading(true);
+    setError("");
     try {
-      setLoading(true);
-      setError("");
-
-      const feedbackQuery = query(
-        collection(db, "contactEnquiries"),
-        orderBy("createdAt", "desc")
-      );
-
-      const snapshot = await getDocs(feedbackQuery);
-
-      const feedbackData = snapshot.docs.map((item) => ({
-        id: item.id,
-        ...item.data(),
-      }));
-
-      setFeedback(feedbackData);
+      setFeedback(await loadEnquiries());
     } catch (err) {
-      console.error("Error loading contact enquiries:", err);
-
-      setError(
-        err.message || "Unable to load contact enquiries."
-      );
+      handleLoadError(err);
     } finally {
       setLoading(false);
     }
   };
 
+  // Initial load (loading already starts as true)
   useEffect(() => {
-    fetchFeedback();
+    let active = true;
+    loadEnquiries()
+      .then((data) => active && setFeedback(data))
+      .catch((err) => active && handleLoadError(err))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
   }, []);
 
   // ================= DELETE ENQUIRY =================
@@ -89,8 +99,6 @@ function AdminFeedback() {
           (item) => item.id !== enquiryId
         )
       );
-
-      console.log("Contact enquiry deleted successfully.");
     } catch (err) {
       console.error("Error deleting contact enquiry:", err);
 
@@ -100,6 +108,45 @@ function AdminFeedback() {
     } finally {
       setDeletingId(null);
     }
+  };
+
+  // ================= MARK HANDLED / REOPEN =================
+
+  const isHandled = (item) => item.status === "handled";
+
+  const toggleHandled = async (item) => {
+    const status = isHandled(item) ? "new" : "handled";
+    setUpdatingId(item.id);
+    setError("");
+    try {
+      await updateDoc(doc(db, "contactEnquiries", item.id), {
+        status,
+        handledAt: status === "handled" ? serverTimestamp() : null,
+      });
+      setFeedback((previous) =>
+        previous.map((entry) => (entry.id === item.id ? { ...entry, status } : entry))
+      );
+    } catch (err) {
+      setError(err.message || "Unable to update this enquiry.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const counts = {
+    all: feedback.length,
+    new: feedback.filter((item) => !isHandled(item)).length,
+    handled: feedback.filter(isHandled).length,
+  };
+
+  const visible = feedback.filter((item) =>
+    statusFilter === "all" ? true : statusFilter === "handled" ? isHandled(item) : !isHandled(item)
+  );
+
+  const whatsappLink = (phone) => {
+    let digits = String(phone || "").replace(/\D/g, "");
+    if (/^[6-9]\d{9}$/.test(digits)) digits = `91${digits}`;
+    return digits.length >= 10 ? `https://wa.me/${digits}` : "";
   };
 
   // ================= FORMAT DATE =================
@@ -193,13 +240,45 @@ function AdminFeedback() {
       {/* ENQUIRY LIST */}
 
       {!loading && feedback.length > 0 && (
+        <div className="feedback-filters" role="tablist" aria-label="Filter enquiries">
+          {[
+            ["all", "All"],
+            ["new", "New"],
+            ["handled", "Handled"],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={statusFilter === value}
+              className={statusFilter === value ? "active" : ""}
+              onClick={() => setStatusFilter(value)}
+            >
+              {label}
+              <span>{counts[value]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!loading && feedback.length > 0 && visible.length === 0 && (
+        <div className="feedback-empty">
+          <h2>No {statusFilter} enquiries</h2>
+          <p>Try another filter.</p>
+        </div>
+      )}
+
+      {!loading && visible.length > 0 && (
         <div className="admin-feedback-list">
 
-          {feedback.map((item) => (
+          {visible.map((item) => (
             <article
-              className="admin-feedback-card"
+              className={`admin-feedback-card ${isHandled(item) ? "is-handled" : ""}`}
               key={item.id}
             >
+              <span className={`feedback-status ${isHandled(item) ? "handled" : "new"}`}>
+                {isHandled(item) ? "Handled" : "New"}
+              </span>
 
               {/* CUSTOMER DETAILS */}
 
@@ -281,6 +360,34 @@ function AdminFeedback() {
               {/* DELETE ACTION */}
 
               <div className="feedback-actions">
+                {item.email && (
+                  <a className="feedback-reply" href={`mailto:${item.email}`}>
+                    <Mail size={15} /> Email
+                  </a>
+                )}
+                {whatsappLink(item.phone) && (
+                  <a
+                    className="feedback-reply"
+                    href={whatsappLink(item.phone)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Phone size={15} /> WhatsApp
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="feedback-handled"
+                  onClick={() => toggleHandled(item)}
+                  disabled={updatingId === item.id || Boolean(deletingId)}
+                >
+                  {isHandled(item) ? <RotateCcw size={15} /> : <CircleCheck size={15} />}
+                  {updatingId === item.id
+                    ? "Saving..."
+                    : isHandled(item)
+                      ? "Reopen"
+                      : "Mark as Handled"}
+                </button>
                 <button
                   type="button"
                   className="feedback-delete"

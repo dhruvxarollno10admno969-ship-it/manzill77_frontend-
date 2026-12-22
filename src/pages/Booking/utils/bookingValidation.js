@@ -1,12 +1,19 @@
 // src/pages/Booking/utils/bookingValidation.js
 
+// Minimum notice for a same-day booking (the server enforces the same rule).
+export const MIN_LEAD_MINUTES = 30;
+
+const pad = (n) => String(n).padStart(2, "0");
+
 export function getLocalToday() {
   const today = new Date();
-  return [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
+  return `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+}
+
+/** Earliest bookable time today as HH:mm. */
+export function getEarliestTimeToday() {
+  const t = new Date(Date.now() + MIN_LEAD_MINUTES * 60000);
+  return `${pad(t.getHours())}:${pad(t.getMinutes())}`;
 }
 
 /**
@@ -30,7 +37,7 @@ export function validateBooking({
   }
 
   if (distance === null || !Number.isFinite(distance)) {
-    return "Please calculate the complete route before continuing.";
+    return "Please calculate the route before continuing.";
   }
 
   if (isRoadTrip && (returnDistance === null || returnDuration === null)) {
@@ -45,8 +52,14 @@ export function validateBooking({
     return "Please select your pickup date and time.";
   }
 
-  if (date < getLocalToday()) {
+  const today = getLocalToday();
+
+  if (date < today) {
     return "Pickup date cannot be in the past.";
+  }
+
+  if (date === today && time < getEarliestTimeToday()) {
+    return `Pickup time must be at least ${MIN_LEAD_MINUTES} minutes from now.`;
   }
 
   if (isRoadTrip) {

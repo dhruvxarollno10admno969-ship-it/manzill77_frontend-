@@ -15,7 +15,9 @@ export async function getCoordinates(locationName) {
   const data = await response.json();
 
   if (!data.length) {
-    throw new Error(`Could not find "${locationName}".`);
+    throw new Error(
+      `We couldn't find "${locationName}". Try picking a suggestion from the list.`
+    );
   }
 
   return {
@@ -24,11 +26,11 @@ export async function getCoordinates(locationName) {
   };
 }
 
-export async function getDrivingRoute(start, end) {
+export async function getDrivingRoute(start, end, { withGeometry = false } = {}) {
   const url =
     `https://router.project-osrm.org/route/v1/driving/` +
     `${start.longitude},${start.latitude};${end.longitude},${end.latitude}` +
-    `?overview=false`;
+    (withGeometry ? `?overview=simplified&geometries=geojson` : `?overview=false`);
 
   const response = await fetch(url);
 
@@ -39,11 +41,15 @@ export async function getDrivingRoute(start, end) {
   const data = await response.json();
 
   if (data.code !== "Ok" || !data.routes?.length) {
-    throw new Error("No driving route was found.");
+    throw new Error("No driving route was found between these places.");
   }
 
   return {
     distance: data.routes[0].distance / 1000,
     duration: Math.ceil(data.routes[0].duration / 60),
+    // [lat, lng] pairs for drawing the route on a map.
+    path: withGeometry
+      ? (data.routes[0].geometry?.coordinates || []).map(([lng, lat]) => [lat, lng])
+      : null,
   };
 }

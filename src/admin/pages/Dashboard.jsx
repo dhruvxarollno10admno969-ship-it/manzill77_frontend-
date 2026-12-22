@@ -40,9 +40,6 @@ function Dashboard() {
   ===================================================== */
 
   useEffect(() => {
-    setLoading(true);
-    setFirebaseError("");
-
     let customersLoaded = false;
     let bookingsLoaded = false;
     let driversLoaded = false;
@@ -259,7 +256,7 @@ function Dashboard() {
         completed -> COUNT
 
         pending   -> DON'T COUNT
-        cancelled -> DON'T COUNT
+        cancelled -> only a collected cancellation charge
       */
 
       const revenueStatuses = [
@@ -268,6 +265,14 @@ function Dashboard() {
         "completed",
         "complete",
       ];
+
+      // A cancelled ride earns only its cancellation charge, once collected.
+      if (
+        status === "cancelled" &&
+        booking.cancellationChargeStatus === "collected"
+      ) {
+        return total + (Number(booking.cancellationCharge) || 0);
+      }
 
       if (!revenueStatuses.includes(status)) {
         return total;

@@ -1,7 +1,6 @@
 
 import {
   Search,
-  SlidersHorizontal,
   MoreHorizontal,
   Check,
   X,
@@ -19,6 +18,8 @@ import {
   CircleAlert,
   MessageCircle,
   Route,
+  Ban,
+  Wallet,
 } from "lucide-react";
 
 import { useMemo, useState, useEffect } from "react";
@@ -28,9 +29,13 @@ import {
   onSnapshot,
   updateDoc,
   doc,
+  serverTimestamp,
 } from "firebase/firestore";
 
 import { db } from "../../firebase";
+import { apiRequest } from "../../lib/api";
+import { formatCurrency } from "../../lib/format";
+import AdminCancelBookingModal from "../components/AdminCancelBookingModal";
 
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -78,9 +83,40 @@ const getTime = (value) => {
   return 0;
 };
 
+// Local YYYY-MM-DD, to compare with the booking's pickup date.
+const localISODate = (date = new Date()) => {
+  const offset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+};
+
+const DATE_FILTERS = {
+  all: "All dates",
+  today: "Pickup today",
+  upcoming: "Upcoming pickups",
+  past: "Past pickups",
+};
+
+const CHARGE_STATUS_LABEL = {
+  due: "Charge due",
+  collected: "Charge collected",
+  waived: "Charge waived",
+};
+
 // =====================================================
 // COMPONENT
 // =====================================================
+
+function StatusIcon({ status }) {
+  if (status === "Confirmed" || status === "Completed") {
+    return <CircleCheck size={14} />;
+  }
+
+  if (status === "Cancelled") {
+    return <CircleX size={14} />;
+  }
+
+  return <CircleAlert size={14} />;
+}
 
 function AdminBooking() {
   const [activeTab, setActiveTab] = useState("All Bookings");
@@ -90,15 +126,16 @@ function AdminBooking() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
+  const [dateFilter, setDateFilter] = useState("all");
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [completeTarget, setCompleteTarget] = useState(null);
+  const [chargeUpdating, setChargeUpdating] = useState(false);
 
   // =====================================================
   // LOAD BOOKINGS FROM FIREBASE
   // =====================================================
 
   useEffect(() => {
-    setLoading(true);
-    setError("");
-
     const unsubscribe = onSnapshot(
       collection(db, "bookings"),
       (snapshot) => {
@@ -199,8 +236,6 @@ function AdminBooking() {
         });
 
         setLoading(false);
-
-        console.log("Firebase bookings:", bookingData);
       },
       (firebaseError) => {
         console.error("Bookings Firestore error:", firebaseError);
@@ -239,6 +274,10 @@ function AdminBooking() {
       cancelled: bookings.filter(
         (booking) => booking.status === "Cancelled"
       ).length,
+
+      chargesDue: bookings
+        .filter((booking) => booking.cancellationChargeStatus === "due")
+        .reduce((total, booking) => total + (Number(booking.cancellationCharge) || 0), 0),
     }),
     [bookings]
   );
@@ -254,6 +293,22 @@ function AdminBooking() {
       result = result.filter(
         (booking) => booking.status === activeTab
       );
+    }
+
+    if (dateFilter !== "all") {
+      const today = localISODate();
+      result = result.filter((booking) => {
+        const date = /^\d{4}-\d{2}-\d{2}$/.test(booking.date) ? booking.date : "";
+        if (!date) return false;
+        if (dateFilter === "today") return date === today;
+        if (dateFilter === "upcoming") return date >= today;
+        return date < today;
+      });
+
+      // Upcoming pickups read best soonest-first.
+      if (dateFilter === "upcoming") {
+        result.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+      }
     }
 
     if (search.trim()) {
@@ -278,7 +333,7 @@ function AdminBooking() {
     }
 
     return result;
-  }, [bookings, activeTab, search]);
+  }, [bookings, activeTab, search, dateFilter]);
 
   // =====================================================
   // UPDATE BOOKING STATUS
@@ -293,14 +348,13 @@ function AdminBooking() {
 
       await updateDoc(bookingRef, {
         status: newStatus,
+        updatedAt: serverTimestamp(),
+        ...(newStatus === "Confirmed" ? { confirmedAt: serverTimestamp() } : {}),
+        ...(newStatus === "Completed" ? { completedAt: serverTimestamp() } : {}),
       });
-
-      console.log(`Booking ${bookingId} → ${newStatus}`);
 
       if (newStatus === "Confirmed") {
         toast.success("Ride confirmed successfully!");
-      } else if (newStatus === "Cancelled") {
-        toast.success("Booking cancelled successfully.");
       } else if (newStatus === "Completed") {
         toast.success("Ride marked as completed!");
       }
@@ -373,18 +427,22 @@ const handleAccept = async (id) => {
 
 
   // =====================================================
-  // DECLINE BOOKING
+  // DECLINE / CANCEL BOOKING (through the backend, which
+  // applies the cancellation policy and records the reason)
   // =====================================================
 
-  const handleDecline = async (id) => {
-    const success = await updateBookingStatus(id, "Cancelled");
+  const handleDecline = (id) => {
+    const booking = bookings.find((item) => item.id === id);
+    if (booking) setCancelTarget(booking);
+  };
 
-    if (!success) return;
-
-    setSelectedBooking((previous) =>
-      previous?.id === id
-        ? { ...previous, status: "Cancelled" }
-        : previous
+  const handleCancelled = (result) => {
+    const booking = result.booking || {};
+    setCancelTarget(null);
+    toast.success(
+      booking.cancellationCharge > 0
+        ? `Booking cancelled. ${formatCurrency(booking.cancellationCharge)} charge recorded as due.`
+        : "Booking cancelled."
     );
   };
 
@@ -393,15 +451,33 @@ const handleAccept = async (id) => {
   // =====================================================
 
   const handleComplete = async (id) => {
-    const success = await updateBookingStatus(id, "Completed");
+    setCompleteTarget(null);
+    await updateBookingStatus(id, "Completed");
+  };
 
-    if (!success) return;
+  // =====================================================
+  // CANCELLATION CHARGE: due / collected / waived
+  // =====================================================
 
-    setSelectedBooking((previous) =>
-      previous?.id === id
-        ? { ...previous, status: "Completed" }
-        : previous
-    );
+  const updateChargeStatus = async (booking, status) => {
+    setChargeUpdating(true);
+    try {
+      await apiRequest(`/api/admin/bookings/${booking.id}/cancellation-charge`, {
+        method: "POST",
+        body: { status },
+      });
+      toast.success(
+        status === "collected"
+          ? "Cancellation charge marked as collected."
+          : status === "waived"
+            ? "Cancellation charge waived."
+            : "Cancellation charge reinstated."
+      );
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setChargeUpdating(false);
+    }
   };
 
   // =====================================================
@@ -482,22 +558,6 @@ const handleWhatsAppConfirmation = (
   toast.success("WhatsApp confirmation message is ready!");
 };
 
-
-  // =====================================================
-  // STATUS ICON
-  // =====================================================
-
-  const StatusIcon = ({ status }) => {
-    if (status === "Confirmed" || status === "Completed") {
-      return <CircleCheck size={14} />;
-    }
-
-    if (status === "Cancelled") {
-      return <CircleX size={14} />;
-    }
-
-    return <CircleAlert size={14} />;
-  };
 
   // =====================================================
   // CURRENT DATE
@@ -634,7 +694,10 @@ const handleWhatsAppConfirmation = (
           </div>
           <div className="booking-stat-content">
             <strong>{counts.cancelled}</strong>
-            <span>Cancelled</span>
+            <span>
+              Cancelled
+              {counts.chargesDue > 0 && ` · ${formatCurrency(counts.chargesDue)} due`}
+            </span>
           </div>
           <div className="booking-stat-growth danger">LIVE</div>
         </div>
@@ -683,10 +746,20 @@ const handleWhatsAppConfirmation = (
             />
           </div>
 
-          <button className="booking-filter-button">
-            <SlidersHorizontal size={15} />
-            Filter
-          </button>
+          <label className="booking-filter-button">
+            <CalendarDays size={15} />
+            <select
+              value={dateFilter}
+              onChange={(event) => setDateFilter(event.target.value)}
+              aria-label="Filter by pickup date"
+            >
+              {Object.entries(DATE_FILTERS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {/* TABLE */}
@@ -695,9 +768,6 @@ const handleWhatsAppConfirmation = (
           <table className="booking-table">
             <thead>
               <tr>
-                <th className="booking-check-column">
-                  <input type="checkbox" />
-                </th>
                 <th>BOOKING ID</th>
                 <th>CUSTOMER</th>
                 <th>ROUTE</th>
@@ -723,10 +793,6 @@ const handleWhatsAppConfirmation = (
                     }
                     onClick={() => setSelectedBooking(booking)}
                   >
-
-                    <td onClick={(event) => event.stopPropagation()}>
-                      <input type="checkbox" />
-                    </td>
 
                     <td>
                       <button
@@ -785,6 +851,16 @@ const handleWhatsAppConfirmation = (
                         <StatusIcon status={booking.status} />
                         {booking.status}
                       </span>
+                      {booking.status === "Cancelled" &&
+                        CHARGE_STATUS_LABEL[booking.cancellationChargeStatus] && (
+                          <small
+                            className={`booking-charge-tag ${booking.cancellationChargeStatus}`}
+                          >
+                            {CHARGE_STATUS_LABEL[booking.cancellationChargeStatus]}
+                            {booking.cancellationChargeStatus !== "waived" &&
+                              ` · ${formatCurrency(booking.cancellationCharge)}`}
+                          </small>
+                        )}
                     </td>
 
                     <td onClick={(event) => event.stopPropagation()}>
@@ -795,6 +871,7 @@ const handleWhatsAppConfirmation = (
                             <button
                               className="booking-action accept"
                               title="Accept booking"
+                              aria-label="Accept booking"
                               disabled={isUpdating}
                               onClick={() => handleAccept(booking.id)}
                             >
@@ -808,6 +885,7 @@ const handleWhatsAppConfirmation = (
                             <button
                               className="booking-action decline"
                               title="Decline booking"
+                              aria-label="Decline booking"
                               disabled={isUpdating}
                               onClick={() => handleDecline(booking.id)}
                             >
@@ -1049,6 +1127,25 @@ const handleWhatsAppConfirmation = (
                 </div>
 
                 <div>
+                  <span>
+                    Distance Fare
+                    {selectedBooking.totalDistance > 0 &&
+                      Number(selectedBooking.pricePerKm) > 0 &&
+                      ` (${selectedBooking.totalDistance} km × ₹${selectedBooking.pricePerKm})`}
+                  </span>
+                  <strong>
+                    {formatCurrency(
+                      Math.max(
+                        0,
+                        selectedBooking.fare -
+                          selectedBooking.baseFare -
+                          selectedBooking.toll
+                      )
+                    )}
+                  </strong>
+                </div>
+
+                <div>
                   <span>Toll Charges</span>
                   <strong>
                     ₹{Number(
@@ -1068,23 +1165,59 @@ const handleWhatsAppConfirmation = (
               </div>
             </div>
 
-            {/* CURRENT STATUS */}
+            {/* CANCELLATION */}
 
-            <div className="booking-detail-section">
-              <div className="booking-detail-title">
-                <CircleCheck size={16} />
-                Status
+            {selectedBooking.status === "Cancelled" && (
+              <div className="booking-detail-section">
+                <div className="booking-detail-title">
+                  <Ban size={16} />
+                  Cancellation
+                </div>
+
+                <div className="fare-details">
+                  <div>
+                    <span>Cancelled by</span>
+                    <strong>
+                      {selectedBooking.cancelledBy === "admin"
+                        ? "Admin"
+                        : selectedBooking.cancelledBy === "customer"
+                          ? "Customer"
+                          : "—"}
+                    </strong>
+                  </div>
+                  <div>
+                    <span>When</span>
+                    <strong>{formatDateValue(selectedBooking.cancelledAt)}</strong>
+                  </div>
+                  <div>
+                    <span>Reason</span>
+                    <strong>{selectedBooking.cancellationReason || "Not given"}</strong>
+                  </div>
+                  {selectedBooking.cancellationRule && (
+                    <div>
+                      <span>Policy</span>
+                      <strong>{selectedBooking.cancellationRule}</strong>
+                    </div>
+                  )}
+                  {Number(selectedBooking.cancellationPolicyCharge) > 0 && (
+                    <div className="fare-total">
+                      <span>
+                        Cancellation charge
+                        {selectedBooking.cancellationChargeStatus &&
+                          ` · ${CHARGE_STATUS_LABEL[selectedBooking.cancellationChargeStatus] || ""}`}
+                      </span>
+                      <strong>
+                        {selectedBooking.cancellationChargeStatus === "waived" ? (
+                          <s>{formatCurrency(selectedBooking.cancellationPolicyCharge)}</s>
+                        ) : (
+                          formatCurrency(selectedBooking.cancellationCharge)
+                        )}
+                      </strong>
+                    </div>
+                  )}
+                </div>
               </div>
-
-              <span
-                className={`booking-status ${String(
-                  selectedBooking.status
-                ).toLowerCase()}`}
-              >
-                <StatusIcon status={selectedBooking.status} />
-                {selectedBooking.status}
-              </span>
-            </div>
+            )}
 
             {/* DRAWER ACTIONS */}
 
@@ -1130,19 +1263,113 @@ const handleWhatsAppConfirmation = (
                   <button
                     className="drawer-complete"
                     disabled={updatingId === selectedBooking.id}
-                    onClick={() => handleComplete(selectedBooking.id)}
+                    onClick={() => setCompleteTarget(selectedBooking)}
                   >
                     <Check size={16} />
                     {updatingId === selectedBooking.id
                       ? "Updating..."
                       : "Mark as Completed"}
                   </button>
+
+                  <button
+                    className="drawer-decline"
+                    disabled={updatingId === selectedBooking.id}
+                    onClick={() => setCancelTarget(selectedBooking)}
+                  >
+                    <Ban size={16} />
+                    Cancel Ride
+                  </button>
                 </>
+              )}
+
+              {selectedBooking.status === "Cancelled" &&
+                Number(selectedBooking.cancellationPolicyCharge) > 0 && (
+                  <>
+                    {selectedBooking.cancellationChargeStatus === "due" && (
+                      <>
+                        <button
+                          className="drawer-accept"
+                          disabled={chargeUpdating}
+                          onClick={() => updateChargeStatus(selectedBooking, "collected")}
+                        >
+                          <Wallet size={16} />
+                          Mark Charge Collected
+                        </button>
+                        <button
+                          className="drawer-edit"
+                          disabled={chargeUpdating}
+                          onClick={() => updateChargeStatus(selectedBooking, "waived")}
+                        >
+                          Waive Charge
+                        </button>
+                      </>
+                    )}
+
+                    {selectedBooking.cancellationChargeStatus !== "due" && (
+                      <button
+                        className="drawer-edit"
+                        disabled={chargeUpdating}
+                        onClick={() => updateChargeStatus(selectedBooking, "due")}
+                      >
+                        {selectedBooking.cancellationChargeStatus === "waived"
+                          ? "Reinstate Charge"
+                          : "Mark Charge Unpaid"}
+                      </button>
+                    )}
+                  </>
+                )}
+
+              {selectedBooking.status === "Completed" && (
+                <p className="booking-drawer-note">This ride is complete. No actions remaining.</p>
               )}
             </div>
 
           </aside>
         </>
+      )}
+
+      {cancelTarget && (
+        <AdminCancelBookingModal
+          booking={cancelTarget}
+          onClose={() => setCancelTarget(null)}
+          onCancelled={handleCancelled}
+        />
+      )}
+
+      {completeTarget && (
+        <div className="admin-modal-overlay" onClick={() => setCompleteTarget(null)}>
+          <div
+            className="admin-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-complete-title"
+          >
+            <div className="admin-modal-header">
+              <div>
+                <span>COMPLETE RIDE</span>
+                <h3 id="admin-complete-title">Mark this ride as completed?</h3>
+              </div>
+            </div>
+            <p className="admin-modal-text">
+              {completeTarget.customer}: {completeTarget.pickup} → {completeTarget.destination},{" "}
+              {completeTarget.date} {completeTarget.time}. The fare of{" "}
+              {formatCurrency(completeTarget.fare)} will count towards revenue.
+            </p>
+            <div className="admin-modal-actions">
+              <button className="admin-modal-secondary" onClick={() => setCompleteTarget(null)}>
+                Not yet
+              </button>
+              <button
+                className="admin-modal-primary"
+                onClick={() => handleComplete(completeTarget.id)}
+                autoFocus
+              >
+                Mark as completed
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

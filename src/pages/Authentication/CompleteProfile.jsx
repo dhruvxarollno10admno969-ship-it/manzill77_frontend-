@@ -17,7 +17,6 @@ import {
 
 import {
   onAuthStateChanged,
-  signOut,
   updateProfile,
 } from "firebase/auth";
 
@@ -101,7 +100,7 @@ function CompleteProfile() {
               complete &&
               data.profileCompleted === true
             ) {
-              navigate(returnTo, { replace: true });
+              navigate(returnTo, { replace: true, state: location.state?.fromState });
               return;
             }
 
@@ -167,7 +166,7 @@ function CompleteProfile() {
       active = false;
       unsubscribe();
     };
-  }, [navigate, returnTo]);
+  }, [navigate, returnTo, location.state?.fromState]);
 
   // ========================================
   // INPUT HANDLER
@@ -288,7 +287,7 @@ function CompleteProfile() {
       }
 
       // Return customer to the page they came from.
-      navigate(returnTo, { replace: true });
+      navigate(returnTo, { replace: true, state: location.state?.fromState });
 
     } catch (err) {
       console.error("Profile completion error:", err);
@@ -306,18 +305,6 @@ function CompleteProfile() {
   // SIGN OUT
   // ========================================
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-      navigate("/login", { replace: true });
-    } catch (err) {
-      console.error("Logout error:", err);
-
-      setError(
-        "Unable to sign out. Please try again."
-      );
-    }
-  };
 
   // ========================================
   // LOADING SCREEN

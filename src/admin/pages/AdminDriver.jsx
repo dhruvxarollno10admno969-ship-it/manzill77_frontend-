@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "../styles/Drivers.css";
 
 import {
@@ -7,7 +7,6 @@ import {
   onSnapshot,
   addDoc,
   updateDoc,
-  deleteDoc,
   doc,
   serverTimestamp,
   runTransaction,
@@ -24,7 +23,9 @@ const AdminDrivers = () => {
   const [vehicles, setVehicles] = useState([]);
   const [search, setSearch] = useState("");
 
-  const [selectedDriver, setSelectedDriver] = useState(null);
+  const [selectedDriverId, setSelectedDriverId] = useState(null);
+  const setSelectedDriver = (driver) =>
+    setSelectedDriverId(driver?.firebaseId ?? null);
   const [driverToDelete, setDriverToDelete] = useState(null);
 
   const [showAddDriver, setShowAddDriver] = useState(false);
@@ -180,7 +181,7 @@ const AdminDrivers = () => {
     if (!selectedDriver) return;
 
     const latestDriver = driversWithVehicles.find(
-      (driver) => driver.firebaseId === selectedDriver.firebaseId,
+      (driver) => driver.firebaseId === selectedDriver.firebaseId
     );
 
     if (latestDriver) {

@@ -13,47 +13,53 @@ import {
   History,
   Hash,
   ChevronDown,
+  CircleCheck,
+  XCircle,
+  X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   collection,
   onSnapshot,
   query,
   where,
 } from "firebase/firestore";
-import { auth, db } from "../../firebase";
+import { db } from "../../firebase";
+import { useAuth } from "../../context/AuthContext";
+import { formatCurrency, formatDuration } from "../../lib/format";
+import CancelRideModal from "./CancelRideModal";
 import '../styles/MyRides.css';
 
 function MyRides() {
-  const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
+  const { user, loading: authLoading } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
   const [expandedRides, setExpandedRides] = useState({});
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [notice, setNotice] = useState(() => {
+    const booked = location.state?.justBooked;
+    return booked
+      ? {
+          type: "success",
+          text: `Booking received! ${booked.vehicle} on ${booked.date} at ${booked.time} for ${formatCurrency(booked.fare)}. We'll notify you as soon as it's confirmed.`,
+        }
+      : null;
+  });
 
+  // Drop the router state so a refresh doesn't show the banner again.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (!user) {
-      setRides([]);
-      setLoading(false);
-      return;
+    if (location.state?.justBooked) {
+      navigate(location.pathname, { replace: true, state: null });
     }
+  }, [location.state, location.pathname, navigate]);
 
-    setLoading(true);
-    setError("");
+  useEffect(() => {
+    if (authLoading || !user) return undefined;
 
     const bookingsQuery = query(
       collection(db, "bookings"),
@@ -84,6 +90,7 @@ function MyRides() {
         list.sort((a, b) => getTimestamp(b) - getTimestamp(a));
 
         setRides(list);
+        setError("");
         setLoading(false);
       },
       (err) => {
@@ -93,6 +100,12 @@ function MyRides() {
       }
     );
   }, [user, authLoading]);
+
+  const handleCancelled = (result) => {
+    setCancelTarget(null);
+    setNotice({ type: "success", text: result.message || "Your ride has been cancelled." });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const getValue = (...values) =>
     values.find(
@@ -278,6 +291,27 @@ function MyRides() {
           </div>
         </header>
 
+        {notice && (
+          <div
+            className={`my-rides-notice is-${notice.type}`}
+            role={notice.type === "error" ? "alert" : "status"}
+          >
+            {notice.type === "error" ? (
+              <XCircle size={20} />
+            ) : (
+              <CircleCheck size={20} />
+            )}
+            <p>{notice.text}</p>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              aria-label="Dismiss"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
         {/* RIDE SUMMARY */}
         <div className="my-rides-summary">
           <div className="my-rides-summary-icon">
@@ -402,11 +436,16 @@ function MyRides() {
                 {
                   icon: <Clock3 size={16} />,
                   label: "Duration",
-                  value: getValue(
-                    ride.duration,
-                    ride.estimatedDuration,
-                    ride.travelTime
-                  ),
+                  value: (() => {
+                    const minutes = getValue(
+                      ride.duration,
+                      ride.estimatedDuration,
+                      ride.travelTime
+                    );
+                    return typeof minutes === "number"
+                      ? formatDuration(minutes)
+                      : minutes;
+                  })(),
                 },
                 {
                   icon: <CarFront size={16} />,
@@ -564,6 +603,21 @@ function MyRides() {
                         <span>Booking reference</span>
                         <p>{reference}</p>
                       </div>
+
+                      {status === "Cancelled" && (
+                        <CancellationDetails ride={ride} />
+                      )}
+
+                      {(status === "Pending" || status === "Confirmed") && (
+                        <button
+                          type="button"
+                          className="my-ride-cancel"
+                          onClick={() => setCancelTarget(ride)}
+                        >
+                          <XCircle size={16} />
+                          Cancel this ride
+                        </button>
+                      )}
                     </div>
                   )}
                 </article>
@@ -572,6 +626,69 @@ function MyRides() {
           </div>
         )}
       </div>
+
+      {cancelTarget && (
+        <CancelRideModal
+          ride={cancelTarget}
+          pickup={getPickup(cancelTarget)}
+          destination={getDestination(cancelTarget)}
+          date={getDate(cancelTarget)}
+          onClose={() => setCancelTarget(null)}
+          onCancelled={handleCancelled}
+        />
+      )}
+    </div>
+  );
+}
+
+const CHARGE_TEXT = {
+  due: "payable — our team will contact you",
+  collected: "paid",
+  waived: "waived",
+};
+
+function CancellationDetails({ ride }) {
+  const when = ride.cancelledAt?.toDate?.();
+  const charge = Number(ride.cancellationCharge) || 0;
+  const policyCharge = Number(ride.cancellationPolicyCharge) || 0;
+  const status = ride.cancellationChargeStatus;
+
+  return (
+    <div className="my-ride-cancellation">
+      <h4>CANCELLATION</h4>
+      <dl>
+        <dt>Cancelled by</dt>
+        <dd>
+          {ride.cancelledBy === "admin" ? "MANZILL77" : ride.cancelledBy === "customer" ? "You" : "—"}
+          {when &&
+            ` on ${when.toLocaleString("en-IN", {
+              day: "numeric",
+              month: "short",
+              hour: "numeric",
+              minute: "2-digit",
+            })}`}
+        </dd>
+
+        {ride.cancellationReason && (
+          <>
+            <dt>Reason</dt>
+            <dd>{ride.cancellationReason}</dd>
+          </>
+        )}
+
+        <dt>Charge</dt>
+        <dd
+          className={
+            status === "due" ? "charge-due" : status === "collected" || status === "waived" ? "charge-settled" : ""
+          }
+        >
+          {status === "waived" && policyCharge > 0
+            ? `${formatCurrency(policyCharge)} waived`
+            : charge > 0
+              ? `${formatCurrency(charge)} ${CHARGE_TEXT[status] || ""}`
+              : "No charge"}
+        </dd>
+      </dl>
     </div>
   );
 }

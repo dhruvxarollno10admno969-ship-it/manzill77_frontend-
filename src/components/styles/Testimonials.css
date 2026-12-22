@@ -1,6 +1,6 @@
 /* =========================================
 MANZILL 777 — TESTIMONIALS
-Premium Black + Purple + Pink Theme
+Premium Black + Blue + White Theme
 ========================================= */
 
 .testimonials-section {
@@ -12,12 +12,12 @@ overflow: hidden;
 background:
 radial-gradient(
 ellipse at 8% 10%,
-rgba(82, 39, 255, 0.12),
+rgba(0, 0, 255, 0.12),
 transparent 34%
 ),
 radial-gradient(
 ellipse at 95% 75%,
-rgba(255, 159, 252, 0.055),
+rgba(98, 130, 255, 0.055),
 transparent 32%
 ),
 #050505;
@@ -46,7 +46,7 @@ gap: 10px;
 font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.18em;
-color: #c4b5fd;
+color: #d9dded;
 }
 
 .testimonials-label-dot {
@@ -54,8 +54,8 @@ width: 7px;
 height: 7px;
 flex-shrink: 0;
 border-radius: 50%;
-background: #a78bfa;
-box-shadow: 0 0 12px rgba(167, 139, 250, 0.65);
+background: #6282ff;
+box-shadow: 0 0 12px rgba(98, 130, 255, 0.65);
 }
 
 .testimonials-heading-wrap {
@@ -77,9 +77,9 @@ font-weight: 650;
 .testimonials-heading-wrap h2 span {
 background: linear-gradient(
 100deg,
-#a78bfa 0%,
-#c084fc 55%,
-#f0abfc 100%
+#6282ff 0%,
+#6282ff 55%,
+#6282ff 100%
 );
 -webkit-background-clip: text;
 background-clip: text;
@@ -92,7 +92,7 @@ flex-shrink: 0;
 margin: 0 0 7px;
 font-size: 14px;
 line-height: 1.8;
-color: #aaa5b5;
+color: #abacaf;
 }
 
 /* =========================
@@ -108,13 +108,13 @@ display: flex;
 flex-direction: column;
 justify-content: space-between;
 gap: 30px;
-border: 1px solid #29242f;
+border: 1px solid #24252f;
 border-radius: 24px;
 overflow: hidden;
 background:
 radial-gradient(
 ellipse at 100% 0%,
-rgba(124, 58, 237, 0.11),
+rgba(0, 0, 255, 0.11),
 transparent 45%
 ),
 #0b0b0d;
@@ -123,7 +123,7 @@ transition: transform 0.35s ease, border-color 0.35s ease;
 
 .testimonials-empty:hover {
 transform: translateY(-3px);
-border-color: rgba(167, 139, 250, 0.5);
+border-color: rgba(98, 130, 255, 0.5);
 }
 
 .testimonials-empty-icon {
@@ -132,10 +132,10 @@ height: 58px;
 display: flex;
 align-items: center;
 justify-content: center;
-border: 1px solid #393044;
+border: 1px solid #303144;
 border-radius: 50%;
-color: #c4b5fd;
-background: rgba(124, 58, 237, 0.08);
+color: #d9dded;
+background: rgba(0, 0, 255, 0.08);
 }
 
 .testimonials-empty-content {
@@ -148,7 +148,7 @@ margin-bottom: 20px;
 font-size: 10px;
 font-weight: 700;
 letter-spacing: 0.18em;
-color: #b69aff;
+color: #6282ff;
 }
 
 .testimonials-empty-content h3 {
@@ -162,7 +162,7 @@ font-weight: 600;
 
 .testimonials-empty-content h3 em {
 font-style: normal;
-background: linear-gradient(100deg, #a78bfa, #f0abfc);
+background: linear-gradient(100deg, #6282ff, #6282ff);
 -webkit-background-clip: text;
 background-clip: text;
 -webkit-text-fill-color: transparent;
@@ -173,7 +173,7 @@ max-width: 420px;
 margin: 25px 0 0;
 font-size: 14px;
 line-height: 1.8;
-color: #aaa5b5;
+color: #abacaf;
 }
 
 .testimonials-empty-number {
@@ -182,7 +182,7 @@ right: 40px;
 top: 40px;
 font-size: 11px;
 letter-spacing: 0.1em;
-color: #777083;
+color: #77787c;
 }
 
 /* =========================
@@ -203,12 +203,12 @@ min-height: 390px;
 padding: 30px;
 display: flex;
 flex-direction: column;
-border: 1px solid #29242f;
+border: 1px solid #24252f;
 border-radius: 22px;
 background:
 radial-gradient(
 circle at 100% 0%,
-rgba(124, 58, 237, 0.08),
+rgba(0, 0, 255, 0.08),
 transparent 48%
 ),
 #0b0b0d;
@@ -220,10 +220,10 @@ box-shadow 0.35s ease;
 
 .testimonial-card:hover {
 transform: translateY(-6px);
-border-color: rgba(167, 139, 250, 0.55);
+border-color: rgba(98, 130, 255, 0.55);
 box-shadow:
 0 18px 40px rgba(0, 0, 0, 0.3),
-0 0 25px rgba(124, 58, 237, 0.06);
+0 0 25px rgba(0, 0, 255, 0.06);
 }
 
 /* Card top */
@@ -242,14 +242,14 @@ flex-shrink: 0;
 display: flex;
 align-items: center;
 justify-content: center;
-border: 1px solid #393044;
+border: 1px solid #303144;
 border-radius: 50%;
-color: #c4b5fd;
-background: rgba(124, 58, 237, 0.08);
+color: #d9dded;
+background: rgba(0, 0, 255, 0.08);
 }
 
 .testimonial-rating {
-color: #d8b4fe;
+color: #d9dded;
 font-size: 13px;
 letter-spacing: 3px;
 }
@@ -263,7 +263,7 @@ white-space: pre-wrap;
 font-size: 20px;
 line-height: 1.55;
 letter-spacing: -0.02em;
-color: #f1edf7;
+color: #f0f1f3;
 }
 
 /* Divider */
@@ -272,7 +272,7 @@ color: #f1edf7;
 width: 100%;
 height: 1px;
 margin-top: auto;
-background: #29242f;
+background: #24252f;
 }
 
 /* Footer */
@@ -297,7 +297,7 @@ overflow-wrap: anywhere;
 font-size: 10px;
 letter-spacing: 0.1em;
 text-transform: uppercase;
-color: #a69ab9;
+color: #a5a7ae;
 }
 
 .testimonial-arrow {
@@ -307,9 +307,9 @@ flex-shrink: 0;
 display: flex;
 align-items: center;
 justify-content: center;
-border: 1px solid #393044;
+border: 1px solid #303144;
 border-radius: 50%;
-color: #c4b5fd;
+color: #d9dded;
 transition:
 transform 0.3s ease,
 background 0.3s ease,
@@ -318,8 +318,8 @@ color 0.3s ease;
 
 .testimonial-card:hover .testimonial-arrow {
 transform: rotate(45deg);
-border-color: #8b5cf6;
-background: #7c3aed;
+border-color: #263aff;
+background: #0000ff;
 color: #fff;
 }
 
@@ -450,7 +450,7 @@ transform: none;
   isolation: isolate;
 }
 
-/* Purple-pink gradient divider */
+/* Blue gradient divider */
 .testimonials-section::before {
   content: "";
   position: absolute;
@@ -462,17 +462,17 @@ transform: none;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    #5227ff 20%,
-    #a78bfa 40%,
-    #ff9ffc 50%,
-    #a78bfa 60%,
-    #5227ff 80%,
+    #0000ff 20%,
+    #6282ff 40%,
+    #6282ff 50%,
+    #6282ff 60%,
+    #0000ff 80%,
     transparent 100%
   );
 
   box-shadow:
-    0 0 10px rgba(130, 70, 255, 0.5),
-    0 0 22px rgba(130, 70, 255, 0.2);
+    0 0 10px rgba(38, 58, 255, 0.5),
+    0 0 22px rgba(38, 58, 255, 0.2);
 
   pointer-events: none;
   z-index: 2;
@@ -491,9 +491,9 @@ transform: none;
 
   background: radial-gradient(
     ellipse at top center,
-    rgba(124, 58, 237, 0.20) 0%,
-    rgba(82, 39, 255, 0.10) 35%,
-    rgba(255, 159, 252, 0.04) 60%,
+    rgba(0, 0, 255, 0.20) 0%,
+    rgba(0, 0, 255, 0.10) 35%,
+    rgba(98, 130, 255, 0.04) 60%,
     transparent 78%
   );
 

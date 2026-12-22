@@ -4,11 +4,11 @@
   ===================================================== */
 
   .site-footer {
-    --footer-purple: #7c3aed;
-    --footer-violet: #5227ff;
-    --footer-pink: #ff9ffc;
-    --footer-text: #f5f3ff;
-    --footer-muted: #a7a1b7;
+    --footer-blue: #0000ff;
+    --footer-royal: #0000ff;
+    --footer-sky: #6282ff;
+    --footer-text: #f7f8fb;
+    --footer-muted: #a9aaaf;
 
     position: relative;
     width: 100%;
@@ -17,10 +17,10 @@
     background:
       radial-gradient(
         ellipse at 12% 85%,
-        rgba(82, 39, 255, 0.12),
+        rgba(0, 0, 255, 0.12),
         transparent 36%
       ),
-      #08070d;
+      #07070d;
     color: var(--footer-text);
     font-family: inherit;
   }
@@ -60,14 +60,14 @@
     background:
       radial-gradient(
         circle at 82% 15%,
-        rgba(255, 159, 252, 0.2),
+        rgba(98, 130, 255, 0.2),
         transparent 35%
       ),
       linear-gradient(
         120deg,
-        #211044 0%,
-        #32166c 48%,
-        #5427a9 100%
+        #111443 0%,
+        #1a1f68 48%,
+        #0000ff 100%
       );
   }
 
@@ -81,7 +81,7 @@
     height: 360px;
 
     border-radius: 50%;
-    background: rgba(255, 159, 252, 0.2);
+    background: rgba(98, 130, 255, 0.2);
     filter: blur(90px);
     pointer-events: none;
   }
@@ -96,7 +96,7 @@
     display: inline-block;
     margin-bottom: 22px;
 
-    color: #e9d5ff;
+    color: #e3e6f1;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 2.5px;
@@ -113,14 +113,14 @@
   }
 
   .footer-cta h2 span {
-    color: #e9b7ff;
+    color: #d9dded;
   }
 
   .footer-cta-content p {
     max-width: 430px;
     margin: 23px 0 0;
 
-    color: #ded4f5;
+    color: #dbdfee;
     font-size: 14px;
     line-height: 1.8;
   }
@@ -144,7 +144,7 @@
     border-radius: 50px;
 
     background: #ffffff;
-    color: #28114e;
+    color: #13174c;
 
     text-decoration: none;
     font-size: 13px;
@@ -162,7 +162,7 @@
 
   .footer-book:hover {
     transform: translateY(-3px);
-    background: #f5eaff;
+    background: #f1f2f8;
     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
   }
 
@@ -223,16 +223,16 @@
 
     background: linear-gradient(
       135deg,
-      #8b5cf6,
-      #5227ff 65%,
-      #d946ef
+      #263aff,
+      #0000ff 65%,
+      #263aff
     );
 
     color: #ffffff;
     font-size: 19px;
     font-weight: 800;
 
-    box-shadow: 0 5px 24px rgba(124, 58, 237, 0.25);
+    box-shadow: 0 5px 24px rgba(0, 0, 255, 0.25);
   }
 
   .footer-logo-text {
@@ -244,7 +244,7 @@
 
   .footer-logo-text span {
     margin-left: 3px;
-    color: #d8b4fe;
+    color: #d9dded;
     font-size: 12px;
     letter-spacing: 1px;
   }
@@ -269,7 +269,7 @@
     gap: 12px;
 
     min-width: 0;
-    color: #e7e2f1;
+    color: #e7e8ec;
     text-decoration: none;
     font-size: 12px;
     line-height: 1.7;
@@ -281,7 +281,7 @@
 
   .footer-phone:hover,
   .footer-contact-link[href]:hover {
-    color: #d8b4fe;
+    color: #d9dded;
     transform: translateX(3px);
   }
 
@@ -298,7 +298,7 @@
     border-radius: 11px;
 
     background: rgba(255, 255, 255, 0.045);
-    color: #c4a3ff;
+    color: #6282ff;
   }
 
   .footer-contact-icon svg {
@@ -320,11 +320,11 @@
     margin-top: 23px;
     padding: 0 13px;
 
-    border: 1px solid rgba(196, 163, 255, 0.35);
+    border: 1px solid rgba(98, 130, 255, 0.35);
     border-radius: 10px;
 
-    background: rgba(124, 58, 237, 0.08);
-    color: #e9d5ff;
+    background: rgba(0, 0, 255, 0.08);
+    color: #e3e6f1;
 
     font-family: inherit;
     font-size: 11px;
@@ -340,8 +340,8 @@
 
   .footer-admin-login:hover {
     transform: translateY(-2px);
-    border-color: #a78bfa;
-    background: rgba(124, 58, 237, 0.2);
+    border-color: #6282ff;
+    background: rgba(0, 0, 255, 0.2);
   }
 
   .footer-admin-login:active {
@@ -351,7 +351,7 @@
   .footer-admin-login:focus-visible,
   .footer-top:focus-visible,
   .footer-book:focus-visible {
-    outline: 2px solid #d8b4fe;
+    outline: 2px solid #d9dded;
     outline-offset: 4px;
   }
 
@@ -369,7 +369,7 @@
   .footer-title {
     margin: 5px 0 27px;
 
-    color: #c4a3ff;
+    color: #6282ff;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 2px;
@@ -423,11 +423,11 @@
     margin-top: 7px;
     padding: 9px 12px;
 
-    border: 1px solid rgba(167, 139, 250, 0.16);
+    border: 1px solid rgba(98, 130, 255, 0.16);
     border-radius: 50px;
 
-    background: rgba(124, 58, 237, 0.08);
-    color: #c4b5fd;
+    background: rgba(0, 0, 255, 0.08);
+    color: #d9dded;
 
     font-size: 10px;
   }
@@ -438,8 +438,8 @@
     flex-shrink: 0;
 
     border-radius: 50%;
-    background: #a78bfa;
-    box-shadow: 0 0 10px rgba(167, 139, 250, 0.7);
+    background: #6282ff;
+    box-shadow: 0 0 10px rgba(98, 130, 255, 0.7);
   }
 
   /* =====================================================
@@ -462,7 +462,7 @@
   .footer-copyright,
   .footer-bottom-tagline {
     margin: 0;
-    color: #8f899f;
+    color: #919297;
     font-size: 10px;
     line-height: 1.7;
   }
@@ -476,7 +476,7 @@
   }
 
   .footer-bottom-brand span {
-    color: #c4a3ff;
+    color: #6282ff;
   }
 
   .footer-bottom-tagline {
@@ -504,7 +504,7 @@
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 15px;
 
-    background: rgba(35, 20, 65, 0.85);
+    background: rgba(20, 23, 65, 0.85);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
 
@@ -521,8 +521,8 @@
 
   .footer-top:hover {
     transform: translateY(-4px);
-    border-color: #a78bfa;
-    background: linear-gradient(135deg, #7c3aed, #5227ff);
+    border-color: #6282ff;
+    background: linear-gradient(135deg, #0000ff, #0000ff);
   }
 
   /* =====================================================
@@ -729,18 +729,18 @@
     isolation: isolate;
     margin-top: -2px;
 
-    border-top: 1px solid rgba(167, 139, 250, 0.2);
+    border-top: 1px solid rgba(98, 130, 255, 0.2);
 
     background:
       radial-gradient(
         ellipse at 50% 0%,
-        rgba(124, 58, 237, 0.2),
+        rgba(0, 0, 255, 0.2),
         transparent 45%
       ),
-      #08070d;
+      #07070d;
   }
 
-  /* Purple gradient divider */
+  /* Blue gradient divider */
   .site-footer::before {
     content: "";
     position: absolute;
@@ -752,9 +752,9 @@
     background: linear-gradient(
       90deg,
       transparent,
-      #5227ff,
-      #ff9ffc,
-      #5227ff,
+      #0000ff,
+      #6282ff,
+      #0000ff,
       transparent
     );
 
@@ -808,7 +808,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: #d6d2e2;
+  color: #d8d9dc;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -816,7 +816,7 @@
 }
 
 .footer-phone:hover {
-  color: #c4a5ff;
+  color: #6282ff;
 }
 
 .footer-contact-numbers {
@@ -830,11 +830,11 @@
   align-items: center;
   gap: 12px;
   text-decoration: none;
-  color: #d6d2e2;
+  color: #d8d9dc;
   font-size: 14px;
   transition: color 0.3s ease;
 }
 
 .footer-contact-link:hover {
-  color: #c4a5ff;
+  color: #6282ff;
 }

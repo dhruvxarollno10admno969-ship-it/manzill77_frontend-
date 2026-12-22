@@ -10,19 +10,19 @@
 
   color-scheme: dark;
 
-  --bg-primary: #08060d;
-  --bg-secondary: #100d19;
-  --bg-card: #151020;
+  --bg-primary: #06060d;
+  --bg-secondary: #0d0e19;
+  --bg-card: #101120;
 
-  --purple-primary: #5227ff;
-  --purple-secondary: #7c3aed;
-  --pink-accent: #ff9ffc;
+  --blue-primary: #0000ff;
+  --blue-secondary: #0000ff;
+  --sky-accent: #6282ff;
 
   --text-primary: #ffffff;
-  --text-secondary: #aaa3b8;
-  --text-muted: #71697e;
+  --text-secondary: #aaabb1;
+  --text-muted: #707177;
 
-  --border-color: rgba(180, 150, 255, .16);
+  --border-color: rgba(98, 130, 255, .16);
 }
 
 /* =========================================================
@@ -141,7 +141,7 @@ p {
 ========================================================= */
 
 ::selection {
-  background: rgba(124, 58, 237, .45);
+  background: rgba(0, 0, 255, .45);
   color: #ffffff;
 }
 
@@ -154,16 +154,16 @@ p {
 }
 
 ::-webkit-scrollbar-track {
-  background: #08060d;
+  background: #06060d;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #38245f;
+  background: #24285f;
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7045bd;
+  background: #6f7693;
 }
 
 /* =========================================================
@@ -185,7 +185,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #a987ff;
+  outline: 2px solid #6282ff;
   outline-offset: 3px;
 }
 

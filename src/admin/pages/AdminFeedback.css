@@ -355,3 +355,114 @@
     padding: 18px;
   }
 }
+
+/* ================= STATUS + FILTERS ================= */
+
+.feedback-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.feedback-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid #e0ddd6;
+  border-radius: 999px;
+  background: #fff;
+  color: #4b4b4b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feedback-filters button span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #f1efea;
+  font-size: 11px;
+}
+
+.feedback-filters button.active {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+
+.feedback-filters button.active span {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.admin-feedback-card {
+  position: relative;
+}
+
+.admin-feedback-card.is-handled {
+  background: #fbfbfa;
+}
+
+.feedback-status {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.feedback-status.new {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.feedback-status.handled {
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.feedback-actions {
+  flex-wrap: wrap;
+}
+
+.feedback-reply {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid #e0ddd6;
+  border-radius: 10px;
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.feedback-reply:hover {
+  border-color: #111;
+}
+
+.feedback-handled {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+}
+
+.is-handled .feedback-handled {
+  border-color: #e0ddd6;
+  background: #fff;
+  color: #333;
+}
+
+@media (max-width: 600px) {
+  .feedback-reply {
+    flex: 1;
+    justify-content: center;
+  }
+}

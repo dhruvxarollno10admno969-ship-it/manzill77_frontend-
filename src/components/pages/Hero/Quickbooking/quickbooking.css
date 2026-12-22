@@ -387,39 +387,185 @@
     padding-right: 12px;
   }
 }
-/* =====================================
-   QUICK BOOKING - BLACK TEXT OVERRIDE
-===================================== */
+/* =========================================
+   DARK GLASS THEME (hero card)
+   Matches the rest of the site instead of the
+   original light beige card.
+========================================= */
 
-.booking-card .booking-header,
-.booking-card .booking-header h2,
-.booking-card .booking-header span,
-.booking-card .quick-trip-selector button,
-.booking-card .quick-location-field label,
-.booking-card .location-autocomplete label,
-.booking-card .location-search-box input,
-.booking-card .current-location-button,
-.booking-card .location-suggestions,
-.booking-card .suggestion-text {
-  color:  #111111 !important;
+.hero-section .booking-card {
+  max-width: 440px;
+  padding: 30px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(98, 130, 255, 0.08), transparent 55%),
+    linear-gradient(160deg, rgba(20, 22, 44, 0.88), rgba(10, 11, 22, 0.92));
+  border: 1px solid rgba(98, 130, 255, 0.18);
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: #edeef0;
 }
 
-.booking-card .location-search-box input::placeholder {
-  color: #777777 !important;
+.hero-section .booking-card:hover {
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.hero-section .booking-header span {
+  color: #6282ff;
+}
+
+.hero-section .booking-header h2 {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.hero-section .booking-header > svg {
+  color: #6282ff;
+}
+
+/* Trip type */
+.hero-section .quick-trip-selector {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(98, 130, 255, 0.14);
+}
+
+.hero-section .quick-trip-selector button {
+  color: #a4a6ac;
+}
+
+.hero-section .quick-trip-selector button:hover {
+  color: #ffffff;
+}
+
+.hero-section .quick-trip-selector button.active {
+  background: linear-gradient(135deg, #0000ff, #0000ff);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 255, 0.35);
+}
+
+/* Location rows: one bordered field per location */
+.hero-section .quick-location-field {
+  align-items: stretch;
+  padding: 12px 14px;
+  border: 1px solid rgba(98, 130, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.hero-section .quick-location-field:focus-within {
+  border-color: rgba(98, 130, 255, 0.6);
+  background: rgba(0, 0, 255, 0.07);
+}
+
+.hero-section .booking-card .input-dot {
+  margin-top: 6px;
+}
+
+.hero-section .booking-card .input-dot.pickup {
+  background: #6282ff;
+  box-shadow: 0 0 0 4px rgba(98, 130, 255, 0.18);
+}
+
+.hero-section .booking-card .input-dot.destination {
+  border-color: #6282ff;
+}
+
+.hero-section .booking-card .location-line {
+  height: 14px;
+  margin: 4px 0 4px 18px;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(98, 130, 255, 0.4) 0 3px,
+    transparent 3px 6px
+  );
+}
+
+.hero-section .location-autocomplete > label {
+  color: #909299;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+
+.hero-section .location-search-box {
+  min-height: 36px;
+  padding: 0;
+}
+
+.hero-section .location-search-box input {
+  color: #ffffff !important;
+  font-size: 14px;
+}
+
+.hero-section .location-search-box input::placeholder {
+  color: #707279;
   opacity: 1;
 }
 
-/* Keep Find a Ride button text white */
-.booking-card .booking-button {
-  color: #ffffff !important;
-}
-/* One Way / Round Trip button text */
-.booking-card .quick-trip-selector button {
-  color: #ffffff !important;
+.hero-section .current-location-button {
+  margin-top: 6px !important;
+  padding: 6px 10px !important;
+  border-color: rgba(98, 130, 255, 0.2) !important;
+  background: rgba(0, 0, 255, 0.08) !important;
+  color: #d9dded !important;
+  font-size: 12px;
 }
 
-/* Selected and unselected button text */
-.booking-card .quick-trip-selector button.active,
-.booking-card .quick-trip-selector button.active span {
-  color: #ffffff !important;
+.hero-section .current-location-button:hover {
+  background: rgba(0, 0, 255, 0.18) !important;
+}
+
+/* Suggestions dropdown */
+.hero-section .location-suggestions {
+  background: #121324;
+  border-color: rgba(98, 130, 255, 0.18);
+  color: #edeef0;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.hero-section .location-suggestion {
+  color: #edeef0;
+}
+
+.hero-section .location-suggestion:hover {
+  background: rgba(0, 0, 255, 0.14);
+}
+
+.hero-section .suggestion-icon {
+  background: rgba(0, 0, 255, 0.16);
+  color: #d9dded;
+}
+
+.hero-section .suggestion-text {
+  color: #edeef0;
+}
+
+/* Error + submit */
+.hero-section .quick-booking-error {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fecaca;
+}
+
+.hero-section .booking-card .booking-button {
+  border: 0;
+  background: linear-gradient(135deg, #0000ff 0%, #0000ff 55%, #0000ff 100%);
+  box-shadow: 0 12px 30px rgba(0, 0, 255, 0.35);
+  font-size: 14px;
+}
+
+.hero-section .booking-card .booking-button:hover {
+  background: linear-gradient(135deg, #263aff 0%, #263aff 55%, #0000ff 100%);
+  box-shadow: 0 16px 36px rgba(0, 0, 255, 0.45);
+}
+
+@media (max-width: 480px) {
+  .hero-section .booking-card {
+    padding: 22px 18px;
+  }
 }

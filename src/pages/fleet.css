@@ -1,6 +1,6 @@
 /* =========================================
    MANZILL 777 — FLEET PAGE
-   Premium Black + Purple + Pink Theme
+   Premium Black + Blue + White Theme
 ========================================= */
 
 .fleet-page {
@@ -10,13 +10,13 @@
   min-height: 100vh;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 8% 8%, rgba(82, 39, 255, 0.12), transparent 34%),
-    radial-gradient(ellipse at 95% 48%, rgba(255, 159, 252, 0.055), transparent 32%),
+    radial-gradient(ellipse at 8% 8%, rgba(0, 0, 255, 0.12), transparent 34%),
+    radial-gradient(ellipse at 95% 48%, rgba(98, 130, 255, 0.055), transparent 32%),
     #050505;
   color: #fff;
 }
 
-/* PURPLE GRADIENT LIGHT — ABOUT TO FLEET */
+/* BLUE GRADIENT LIGHT — ABOUT TO FLEET */
 
 .fleet-page::before {
   content: "";
@@ -28,16 +28,16 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(82, 39, 255, 0.25) 15%,
-    #5227ff 35%,
-    #8b5cf6 50%,
-    #5227ff 65%,
-    rgba(82, 39, 255, 0.25) 85%,
+    rgba(0, 0, 255, 0.25) 15%,
+    #0000ff 35%,
+    #263aff 50%,
+    #0000ff 65%,
+    rgba(0, 0, 255, 0.25) 85%,
     transparent 100%
   );
   box-shadow:
-    0 0 8px rgba(82, 39, 255, 0.4),
-    0 0 20px rgba(82, 39, 255, 0.12);
+    0 0 8px rgba(0, 0, 255, 0.4),
+    0 0 20px rgba(0, 0, 255, 0.12);
   pointer-events: none;
   z-index: 10;
 }
@@ -68,7 +68,7 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 0;
-  color: #c4b5fd;
+  color: #d9dded;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -79,18 +79,18 @@
   height: 8px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #a78bfa;
-  box-shadow: 0 0 12px rgba(167, 139, 250, 0.7);
+  background: #6282ff;
+  box-shadow: 0 0 12px rgba(98, 130, 255, 0.7);
 }
 
 .fleet-label-divider {
-  color: #655b78;
+  color: #65676e;
 }
 
 .fleet-intro {
   max-width: 360px;
   margin: 0;
-  color: #aaa5b5;
+  color: #abacaf;
   font-size: 13px;
   line-height: 1.9;
 }
@@ -111,7 +111,7 @@
 .fleet-eyebrow {
   display: block;
   margin-bottom: 20px;
-  color: #b69aff;
+  color: #6282ff;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 3px;
@@ -129,8 +129,8 @@
 .fleet-heading h1 span {
   display: block;
   margin-top: 8px;
-  color: #b18aff;
-  background: linear-gradient(100deg, #a78bfa 0%, #c084fc 55%, #f0abfc 100%);
+  color: #6282ff;
+  background: linear-gradient(100deg, #6282ff 0%, #6282ff 55%, #6282ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -143,7 +143,7 @@
 .fleet-heading-content > p {
   max-width: 390px;
   margin: 0 0 25px;
-  color: #aaa5b5;
+  color: #abacaf;
   font-size: 14px;
   line-height: 1.9;
 }
@@ -154,21 +154,21 @@
   justify-content: center;
   gap: 12px;
   padding: 14px 20px;
-  border: 1px solid rgba(167, 139, 250, 0.65);
+  border: 1px solid rgba(98, 130, 255, 0.65);
   border-radius: 11px;
-  background: linear-gradient(110deg, #7138db, #8b5cf6);
+  background: linear-gradient(110deg, #0000ff, #263aff);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 5px 22px rgba(124, 58, 237, 0.15);
+  box-shadow: 0 5px 22px rgba(0, 0, 255, 0.15);
   transition: background 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .fleet-main-cta:hover {
   transform: translateY(-3px);
-  background: linear-gradient(110deg, #8050e8, #a78bfa);
-  box-shadow: 0 8px 28px rgba(124, 58, 237, 0.28);
+  background: linear-gradient(110deg, #263aff, #6282ff);
+  box-shadow: 0 8px 28px rgba(0, 0, 255, 0.28);
 }
 
 /* VEHICLE GRID */
@@ -188,20 +188,20 @@
   flex-direction: column;
   min-width: 0;
   padding: 15px;
-  border: 1px solid #242129;
+  border: 1px solid #212229;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 100% 0%, rgba(124, 58, 237, 0.07), transparent 42%),
+    radial-gradient(circle at 100% 0%, rgba(0, 0, 255, 0.07), transparent 42%),
     #0b0b0d;
   transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .fleet-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(167, 139, 250, 0.55);
+  border-color: rgba(98, 130, 255, 0.55);
   box-shadow:
     0 18px 45px rgba(0, 0, 0, 0.4),
-    0 0 22px rgba(124, 58, 237, 0.07);
+    0 0 22px rgba(0, 0, 255, 0.07);
 }
 
 /* VEHICLE IMAGE */
@@ -217,8 +217,8 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 15px;
   background:
-    radial-gradient(ellipse at 50% 85%, rgba(124, 58, 237, 0.18), transparent 62%),
-    linear-gradient(135deg, #17151d, #09090b);
+    radial-gradient(ellipse at 50% 85%, rgba(0, 0, 255, 0.18), transparent 62%),
+    linear-gradient(135deg, #15161d, #09090b);
 }
 
 .fleet-image img {
@@ -244,9 +244,9 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  color: #c4b5fd;
+  color: #d9dded;
   background:
-    radial-gradient(circle at 50% 45%, rgba(124, 58, 237, 0.2), transparent 58%),
+    radial-gradient(circle at 50% 45%, rgba(0, 0, 255, 0.2), transparent 58%),
     #0b0b0d;
 }
 
@@ -267,10 +267,10 @@
   z-index: 2;
   max-width: calc(100% - 26px);
   padding: 8px 10px;
-  border: 1px solid rgba(167, 139, 250, 0.24);
+  border: 1px solid rgba(98, 130, 255, 0.24);
   border-radius: 30px;
-  background: rgba(8, 7, 12, 0.88);
-  color: #d9c9ff;
+  background: rgba(7, 7, 12, 0.88);
+  color: #dbdfed;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -303,7 +303,7 @@
 }
 
 .fleet-image-brand span {
-  color: #c4b5fd;
+  color: #d9dded;
 }
 
 /* VEHICLE INFORMATION */
@@ -321,7 +321,7 @@
 }
 
 .fleet-type {
-  color: #b69aff;
+  color: #6282ff;
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 1.3px;
@@ -347,14 +347,14 @@
 
 .fleet-price span {
   margin-left: 3px;
-  color: #a6a0b0;
+  color: #a6a7aa;
   font-size: 11px;
   font-weight: 400;
 }
 
 .fleet-description {
   margin: 16px 0 0;
-  color: #aaa5b5;
+  color: #abacaf;
   font-size: 12px;
   line-height: 1.85;
 }
@@ -362,7 +362,7 @@
 .fleet-vehicle-type {
   display: inline-block;
   margin-top: 6px;
-  color: #c4b5fd;
+  color: #d9dded;
   font-size: 12px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -382,16 +382,16 @@
   align-items: center;
   gap: 7px;
   padding: 9px 10px;
-  border: 1px solid #29252f;
+  border: 1px solid #25262f;
   border-radius: 9px;
-  color: #ded9e8;
+  color: #dedfe3;
   font-size: 10px;
   background: rgba(255, 255, 255, 0.015);
 }
 
 .fleet-features svg {
   flex-shrink: 0;
-  color: #b69aff;
+  color: #6282ff;
 }
 
 /* CARD BOTTOM */
@@ -410,13 +410,13 @@
   flex-direction: column;
   gap: 5px;
   margin: 0;
-  color: #ded9e8;
+  color: #dedfe3;
   font-size: 10px;
   font-weight: 600;
 }
 
 .fleet-price-note span {
-  color: #91899e;
+  color: #909197;
   font-size: 9px;
   font-weight: 400;
   line-height: 1.5;
@@ -429,9 +429,9 @@
   gap: 7px;
   flex-shrink: 0;
   padding: 11px 12px;
-  border: 1px solid #8b5cf6;
+  border: 1px solid #263aff;
   border-radius: 9px;
-  background: linear-gradient(110deg, #7138db, #8b5cf6);
+  background: linear-gradient(110deg, #0000ff, #263aff);
   color: #fff;
   font-size: 11px;
   font-weight: 800;
@@ -441,14 +441,14 @@
 
 .fleet-book-button:hover {
   transform: translateY(-2px);
-  border-color: #d8b4fe;
-  background: linear-gradient(110deg, #8b5cf6, #c084fc);
+  border-color: #d9dded;
+  background: linear-gradient(110deg, #263aff, #6282ff);
 }
 
 .fleet-unavailable {
   padding: 10px 14px;
-  color: #b8b4c7;
-  border: 1px solid rgba(184, 180, 199, 0.3);
+  color: #bbbcc0;
+  border: 1px solid rgba(187, 188, 192, 0.3);
   border-radius: 10px;
   font-size: 13px;
 }
@@ -468,7 +468,7 @@
   text-align: center;
   color: #fff;
   background: #0b0b0d;
-  border: 1px solid rgba(124, 58, 237, 0.25);
+  border: 1px solid rgba(0, 0, 255, 0.25);
   border-radius: 20px;
 }
 
@@ -479,7 +479,7 @@
 
 .fleet-message p {
   max-width: 520px;
-  color: #aaa5b5;
+  color: #abacaf;
   line-height: 1.7;
 }
 
@@ -500,7 +500,7 @@
 
 .fleet-footer-note p {
   margin: 0;
-  color: #a69ab9;
+  color: #a5a7ae;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -511,7 +511,7 @@
   width: 45px;
   height: 1px;
   flex-shrink: 0;
-  background: #393044;
+  background: #303144;
 }
 
 /* TABLET */
@@ -711,7 +711,7 @@
     transform: none;
   }
 }
-/* FALLING PURPLE LIGHT — ABOUT TO FLEET */
+/* FALLING BLUE LIGHT — ABOUT TO FLEET */
 
 .fleet-page {
   position: relative;
@@ -729,9 +729,9 @@
 
   background: radial-gradient(
     ellipse at top center,
-    rgba(130, 70, 255, 0.32) 0%,
-    rgba(82, 39, 255, 0.18) 30%,
-    rgba(82, 39, 255, 0.07) 58%,
+    rgba(38, 58, 255, 0.32) 0%,
+    rgba(0, 0, 255, 0.18) 30%,
+    rgba(0, 0, 255, 0.07) 58%,
     transparent 78%
   );
 
@@ -746,7 +746,7 @@
   z-index: 0;
 }
 /* =========================================
-   GRADIENT LINE + DROOPING PURPLE LIGHT
+   GRADIENT LINE + DROOPING BLUE LIGHT
    ABOUT → FLEET
 ========================================= */
 
@@ -767,17 +767,17 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    #5227ff 20%,
-    #a78bfa 40%,
-    #ff9ffc 50%,
-    #a78bfa 60%,
-    #5227ff 80%,
+    #0000ff 20%,
+    #6282ff 40%,
+    #6282ff 50%,
+    #6282ff 60%,
+    #0000ff 80%,
     transparent 100%
   );
 
   box-shadow:
-    0 0 8px rgba(130, 70, 255, 0.7),
-    0 0 22px rgba(130, 70, 255, 0.35);
+    0 0 8px rgba(38, 58, 255, 0.7),
+    0 0 22px rgba(38, 58, 255, 0.35);
 
   pointer-events: none;
   z-index: 5;
@@ -795,9 +795,9 @@
 
   background: radial-gradient(
     ellipse at top center,
-    rgba(130, 70, 255, 0.23) 0%,
-    rgba(82, 39, 255, 0.12) 35%,
-    rgba(82, 39, 255, 0.04) 65%,
+    rgba(38, 58, 255, 0.23) 0%,
+    rgba(0, 0, 255, 0.12) 35%,
+    rgba(0, 0, 255, 0.04) 65%,
     transparent 100%
   );
 
@@ -853,7 +853,7 @@
 
 .fleet-image {
   overflow: hidden;
-  background: #08060d;
+  background: #06060d;
 }
 
 .fleet-image img {
@@ -862,5 +862,5 @@
   height: 100%;
   object-fit: contain;
   object-position: center;
-  background: #08060d;
+  background: #06060d;
 } 

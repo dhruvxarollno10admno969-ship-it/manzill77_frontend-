@@ -21,7 +21,7 @@
 
   margin-bottom: 18px;
 
-  color: #c4a3ff;
+  color: #6282ff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -36,8 +36,8 @@
 
   background: linear-gradient(
     90deg,
-    #5227ff,
-    #ff9ffc
+    #0000ff,
+    #6282ff
   );
 }
 
@@ -58,9 +58,9 @@
 .section-title__heading span {
   background: linear-gradient(
     100deg,
-    #a78bfa,
-    #c084fc,
-    #ff9ffc
+    #6282ff,
+    #6282ff,
+    #6282ff
   );
 
   -webkit-background-clip: text;
@@ -74,7 +74,7 @@
   max-width: 540px;
   margin: 18px 0 0;
 
-  color: #a7a1b7;
+  color: #a9aaaf;
   font-size: 15px;
   line-height: 1.8;
 }

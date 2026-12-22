@@ -6,7 +6,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
   GoogleAuthProvider,
@@ -29,6 +29,9 @@ import "./login.css";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.from || "/";
+  const returnState = location.state?.fromState;
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -142,9 +145,12 @@ function Login() {
       }
 
       if (isProfileComplete) {
-        navigate("/");
+        navigate(returnTo, { replace: true, state: returnState });
       } else {
-        navigate("/complete-profile");
+        navigate("/complete-profile", {
+          replace: true,
+          state: { from: returnTo, fromState: returnState },
+        });
       }
     } catch (error) {
       console.error("Google login error:", error);

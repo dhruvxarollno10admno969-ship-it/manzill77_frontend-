@@ -8,7 +8,7 @@ import "../styles/about.css";
 const stats = [
   { value: "24/7", label: "Ride booking" },
   { value: "100%", label: "Experienced drivers" },
-  { label: "Simple booking process" },
+  { value: "4 steps", label: "Simple booking process" },
 ];
 
 function About() {

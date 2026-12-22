@@ -5,11 +5,11 @@
 ========================================= */
 
 .about-section {
-  --about-purple: #7c3aed;
-  --about-violet: #5227ff;
-  --about-pink: #ff9ffc;
+  --about-blue: #0000ff;
+  --about-royal: #0000ff;
+  --about-sky: #6282ff;
   --about-text: #ffffff;
-  --about-muted: #c1bacb;
+  --about-muted: #c0c1c5;
 
   position: relative;
   isolation: isolate;
@@ -17,7 +17,7 @@
   min-height: 100vh;
   padding: clamp(80px, 9vw, 130px) clamp(20px, 5.5vw, 90px) 55px;
   overflow: hidden;
-  background: #08060d;
+  background: #06060d;
   color: var(--about-text);
   box-sizing: border-box;
 }
@@ -35,9 +35,9 @@
   transform: translateX(-50%);
   background: radial-gradient(
     ellipse at 50% 0%,
-    rgba(124, 58, 237, 0.30) 0%,
-    rgba(82, 39, 255, 0.15) 35%,
-    rgba(255, 159, 252, 0.05) 58%,
+    rgba(0, 0, 255, 0.30) 0%,
+    rgba(0, 0, 255, 0.15) 35%,
+    rgba(98, 130, 255, 0.05) 58%,
     transparent 75%
   );
   filter: blur(30px);
@@ -55,7 +55,7 @@
   width: 460px;
   height: 460px;
   border-radius: 50%;
-  background: rgba(124, 58, 237, 0.09);
+  background: rgba(0, 0, 255, 0.09);
   filter: blur(100px);
   pointer-events: none;
 }
@@ -98,7 +98,7 @@
   align-items: center;
   gap: 10px;
   margin: 0 0 24px;
-  color: #b69aff;
+  color: #6282ff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2.5px;
@@ -109,7 +109,7 @@
   content: "";
   width: 24px;
   height: 1px;
-  background: linear-gradient(90deg, #7c3aed, #ff9ffc);
+  background: linear-gradient(90deg, #0000ff, #6282ff);
 }
 
 /* HEADING */
@@ -126,7 +126,7 @@
 
 .about-title span {
   display: inline;
-  color: #b69aff;
+  color: #6282ff;
 }
 
 /* DESCRIPTION */
@@ -142,7 +142,7 @@
 
 .about-description-secondary {
   margin-top: 14px;
-  color: #958b9f;
+  color: #929398;
 }
 
 /* BOOK A RIDE */
@@ -155,14 +155,14 @@
   min-height: 50px;
   margin-top: 30px;
   padding: 14px 22px;
-  border: 1px solid rgba(182, 154, 255, 0.35);
+  border: 1px solid rgba(98, 130, 255, 0.35);
   border-radius: 10px;
-  background: linear-gradient(135deg, #7543d8, #6635cb);
+  background: linear-gradient(135deg, #0000ff, #0000ff);
   color: #ffffff;
   font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  box-shadow: 0 8px 30px rgba(82, 39, 255, 0.13);
+  box-shadow: 0 8px 30px rgba(0, 0, 255, 0.13);
   transition:
     background 0.25s ease,
     box-shadow 0.25s ease,
@@ -170,13 +170,13 @@
 }
 
 .about-cta-button:hover {
-  background: linear-gradient(135deg, #8959eb, #7543d8);
-  box-shadow: 0 12px 34px rgba(124, 58, 237, 0.28);
+  background: linear-gradient(135deg, #263aff, #0000ff);
+  box-shadow: 0 12px 34px rgba(0, 0, 255, 0.28);
   transform: translateY(-3px);
 }
 
 .about-cta-button:focus-visible {
-  outline: 2px solid #c4b5fd;
+  outline: 2px solid #d9dded;
   outline-offset: 4px;
 }
 
@@ -191,12 +191,12 @@
   aspect-ratio: 16 / 10;
   padding: 6px;
   overflow: hidden;
-  border: 1px solid rgba(182, 154, 255, 0.24);
+  border: 1px solid rgba(98, 130, 255, 0.24);
   border-radius: 20px;
-  background: rgba(20, 13, 32, 0.88);
+  background: rgba(13, 14, 32, 0.88);
   box-shadow:
     0 25px 75px rgba(0, 0, 0, 0.30),
-    0 0 45px rgba(124, 58, 237, 0.08);
+    0 0 45px rgba(0, 0, 255, 0.08);
 }
 
 .about-image {
@@ -223,12 +223,12 @@
 .about-stat {
   min-width: 0;
   padding: 5px 0 5px 20px;
-  border-left: 2px solid rgba(139, 92, 246, 0.85);
+  border-left: 2px solid rgba(38, 58, 255, 0.85);
   transition: border-color 0.25s ease;
 }
 
 .about-stat:hover {
-  border-left-color: #ff9ffc;
+  border-left-color: #6282ff;
 }
 
 .about-stat h3 {
@@ -241,7 +241,7 @@
 
 .about-stat p {
   margin: 0;
-  color: #a69bad;
+  color: #a1a2a7;
   font-size: 13px;
   line-height: 1.7;
   overflow-wrap: break-word;

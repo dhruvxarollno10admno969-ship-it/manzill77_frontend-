@@ -1169,3 +1169,265 @@
 .drawer-whatsapp:active {
   transform: translateY(0);
 }
+
+/* =====================================================
+   DATE FILTER
+===================================================== */
+
+.booking-filter-button select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* =====================================================
+   CANCELLATION CHARGE TAGS
+===================================================== */
+
+.booking-charge-tag {
+  display: block;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.booking-charge-tag.due {
+  color: #b45309;
+}
+
+.booking-charge-tag.collected {
+  color: #15803d;
+}
+
+.booking-charge-tag.waived {
+  color: #888;
+}
+
+.booking-drawer-note {
+  margin: 0;
+  color: #888;
+  font-size: 11px;
+}
+
+/* =====================================================
+   ADMIN MODALS (cancel / complete)
+===================================================== */
+
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 18, 22, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.admin-modal {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 22px 24px 24px;
+  border: 1px solid #e2e4e7;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.16);
+}
+
+.admin-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-modal-header span {
+  color: #888;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.admin-modal-header h3 {
+  margin: 4px 0 0;
+  color: #171717;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.admin-modal-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e3e3e3;
+  border-radius: 7px;
+  background: #fff;
+  color: #555;
+  cursor: pointer;
+}
+
+.admin-modal-text {
+  margin: 0;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.admin-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.admin-modal-field > span {
+  color: #555;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.admin-modal-field select,
+.admin-modal-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #dfe2e5;
+  border-radius: 8px;
+  background: #fff;
+  color: #171717;
+  font-family: inherit;
+  font-size: 12px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.admin-modal-field select:focus,
+.admin-modal-field textarea:focus {
+  border-color: #111;
+  outline: none;
+}
+
+.admin-modal-charge {
+  padding: 12px 14px;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  background: #fafafa;
+  font-size: 12px;
+}
+
+.admin-modal-charge p {
+  margin: 0;
+  color: #666;
+}
+
+.admin-modal-charge p.is-error {
+  color: #b91c1c;
+}
+
+.admin-modal-charge-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.admin-modal-charge-row span {
+  color: #777;
+}
+
+.admin-modal-charge-row strong {
+  color: #171717;
+  text-align: right;
+}
+
+.admin-modal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+  cursor: pointer;
+}
+
+.admin-modal-check input {
+  margin-top: 2px;
+  accent-color: #111;
+}
+
+.admin-modal-check span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #171717;
+  font-weight: 600;
+}
+
+.admin-modal-check small {
+  color: #888;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+.admin-modal-error {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+.admin-modal-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.admin-modal-actions button {
+  flex: 1;
+  height: 40px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-modal-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-modal-secondary {
+  border: 1px solid #dfe2e5;
+  background: #fff;
+  color: #30343a;
+}
+
+.admin-modal-primary {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+}
+
+.admin-modal-danger {
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+
+.admin-modal-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}

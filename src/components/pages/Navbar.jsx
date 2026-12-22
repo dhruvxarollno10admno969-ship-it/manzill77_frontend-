@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   Menu,
@@ -19,37 +19,57 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import {
-  onAuthStateChanged,
-  signOut,
-} from "firebase/auth";
+import { signOut } from "firebase/auth";
 
 import { auth } from "../../firebase";
+import { useAuth } from "../../context/AuthContext";
 import "../styles/navbar.css";
-
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || "";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [user, setUser] = useState(null);
+  const { user, isAdmin } = useAuth();
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Firebase authentication
+  // Close menus when the route changes (state update during render is the
+  // React-recommended way to reset state on a prop change).
+  const [lastPath, setLastPath] = useState(location.pathname);
+  if (lastPath !== location.pathname) {
+    setLastPath(location.pathname);
+    setMenuOpen(false);
+    setProfileOpen(false);
+  }
+
+  // Close the profile dropdown on outside click or Escape.
+  const profileRef = useRef(null);
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
+    if (!profileOpen) return undefined;
 
-    return () => unsubscribe();
+    const onPointerDown = (event) => {
+      if (!profileRef.current?.contains(event.target)) setProfileOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setProfileOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [profileOpen]);
+
+  // Shadow/compact navbar once the page is scrolled.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  // Admin check
-  const isAdmin =
-    !!ADMIN_EMAIL &&
-    user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 
   // Menu helpers
   const closeMenu = () => {
@@ -84,12 +104,6 @@ function Navbar() {
       hash,
     });
   };
-
-  // Close menus when route changes
-  useEffect(() => {
-    setMenuOpen(false);
-    setProfileOpen(false);
-  }, [location.pathname]);
 
   // Scroll to homepage section
   useEffect(() => {
@@ -158,18 +172,25 @@ function Navbar() {
     user?.email?.split("@")[0] ||
     "User";
 
-  // Homepage section link
-  const SectionLink = ({ section, children }) => (
+  // Homepage section link (a plain render helper, not a component, so the
+  // links aren't remounted on every render).
+  const sectionLink = (section, label) => (
     <a
+      key={section}
       href={`/#${section}`}
+      className={
+        location.pathname === "/" && location.hash === `#${section}`
+          ? "active"
+          : ""
+      }
       onClick={(event) => handleSectionClick(event, section)}
     >
-      {children}
+      {label}
     </a>
   );
 
   return (
-    <header className="navbar">
+    <header className={`navbar ${scrolled ? "is-scrolled" : ""}`}>
 
       {/* LOGO */}
       <Link
@@ -188,16 +209,16 @@ function Navbar() {
       <nav className="navbar-links">
         <Link
           to="/"
-          className={isActive("/") ? "active" : ""}
+          className={isActive("/") && !location.hash ? "active" : ""}
         >
           Home
         </Link>
 
-        <SectionLink section="services">Services</SectionLink>
-        <SectionLink section="fleet">Fleet</SectionLink>
-        <SectionLink section="about">About</SectionLink>
-        <SectionLink section="testimonials">Rating</SectionLink>
-        <SectionLink section="contact">Contact</SectionLink>
+        {sectionLink("services", "Services")}
+        {sectionLink("fleet", "Fleet")}
+        {sectionLink("about", "About")}
+        {sectionLink("testimonials", "Reviews")}
+        {sectionLink("contact", "Contact")}
       </nav>
 
       {/* DESKTOP ACTIONS */}
@@ -205,15 +226,15 @@ function Navbar() {
         {!user ? (
           <>
             <Link to="/login" className="navbar-login">
-              Login
+              Log in
             </Link>
 
             <Link to="/signup" className="navbar-signup">
-              Signup
+              Sign up
             </Link>
           </>
         ) : (
-          <div className="profile-wrapper">
+          <div className="profile-wrapper" ref={profileRef}>
             <button
               type="button"
               className="profile-button"
@@ -365,11 +386,11 @@ function Navbar() {
                 Home
               </Link>
 
-              <SectionLink section="services">Services</SectionLink>
-              <SectionLink section="fleet">Fleet</SectionLink>
-              <SectionLink section="about">About</SectionLink>
-              <SectionLink section="testimonials">Rating</SectionLink>
-              <SectionLink section="contact">Contact</SectionLink>
+              {sectionLink("services", "Services")}
+              {sectionLink("fleet", "Fleet")}
+              {sectionLink("about", "About")}
+              {sectionLink("testimonials", "Reviews")}
+              {sectionLink("contact", "Contact")}
             </nav>
 
             <div className="mobile-actions">
@@ -380,7 +401,7 @@ function Navbar() {
                     onClick={closeMenu}
                     className="navbar-login"
                   >
-                    Login
+                    Log in
                   </Link>
 
                   <Link
@@ -388,7 +409,7 @@ function Navbar() {
                     onClick={closeMenu}
                     className="navbar-signup"
                   >
-                    Signup
+                    Sign up
                   </Link>
                 </>
               ) : (

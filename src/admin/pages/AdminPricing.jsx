@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   IndianRupee,
   Car,
@@ -19,6 +19,7 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../../firebase";
+import CancellationPolicyPanel from "../components/CancellationPolicyPanel";
 import "../styles/pricing.css";
 
 /*
@@ -66,7 +67,6 @@ const DEFAULT_SETTINGS = {
   minimumFare: 80,
   waitingCharge: 2,
   extraPassenger: 50,
-  cancellationFee: 100,
 
   nightChargeEnabled: false,
   nightCharge: 0,
@@ -295,7 +295,7 @@ function Pricing() {
   */
 
   useEffect(() => {
-    const settingsRef = doc(db, "settings", "pricing");
+    const settingsRef = doc(db, "config", "pricing");
 
     const unsubscribe = onSnapshot(
       settingsRef,
@@ -581,7 +581,7 @@ function Pricing() {
        * Save pricing rules + peak settings.
        */
       await setDoc(
-        doc(db, "settings", "pricing"),
+        doc(db, "config", "pricing"),
         {
           minimumFare: toNumber(
             rules.minimumFare
@@ -591,9 +591,6 @@ function Pricing() {
           ),
           extraPassenger: toNumber(
             rules.extraPassenger
-          ),
-          cancellationFee: toNumber(
-            rules.cancellationFee
           ),
 
           nightChargeEnabled:
@@ -1131,38 +1128,6 @@ function Pricing() {
               </div>
             </div>
 
-            {/* CANCELLATION */}
-            <div className="rule-row">
-              <div className="rule-info">
-                <strong>
-                  Cancellation Fee
-                </strong>
-
-                <span>
-                  Fee after cancellation
-                  window
-                </span>
-              </div>
-
-              <div className="rule-input">
-                <span>₹</span>
-
-                <input
-                  type="number"
-                  min="0"
-                  value={toNumber(
-                    rules.cancellationFee
-                  )}
-                  onChange={(e) =>
-                    updateRule(
-                      "cancellationFee",
-                      e.target.value
-                    )
-                  }
-                />
-              </div>
-            </div>
-
             {/* NIGHT CHARGE */}
             <div className="rule-row">
               <div className="rule-info">
@@ -1500,6 +1465,8 @@ function Pricing() {
           </div>
         </div>
       </section>
+
+      <CancellationPolicyPanel />
     </div>
   );
 }

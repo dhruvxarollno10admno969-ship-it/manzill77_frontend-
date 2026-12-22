@@ -8,9 +8,9 @@
   margin-top: 0;
   padding: 110px 24px 80px;
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(82, 39, 255, 0.13), transparent 40%),
-    radial-gradient(ellipse at 90% 65%, rgba(255, 159, 252, 0.06), transparent 35%),
-    #08060d;
+    radial-gradient(ellipse at 12% 0%, rgba(0, 0, 255, 0.13), transparent 40%),
+    radial-gradient(ellipse at 90% 65%, rgba(98, 130, 255, 0.06), transparent 35%),
+    #06060d;
   color: #fff;
   box-sizing: border-box;
 }
@@ -41,14 +41,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #b8b1c7;
+  color: #b9babf;
   text-decoration: none;
   font-size: 14px;
   transition: color 0.2s ease;
 }
 
 .profile-back:hover {
-  color: #ff9ffc;
+  color: #6282ff;
 }
 
 .profile-back svg {
@@ -76,9 +76,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 159, 252, 0.3);
+  border: 1px solid rgba(98, 130, 255, 0.3);
   border-radius: 50%;
-  background: linear-gradient(135deg, #5227ff, #a855f7);
+  background: linear-gradient(135deg, #0000ff, #263aff);
   color: #fff;
   font-size: 16px;
 }
@@ -96,7 +96,7 @@
 .profile-label {
   display: block;
   margin-bottom: 15px;
-  color: #c4b5fd;
+  color: #d9dded;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2.5px;
@@ -115,7 +115,7 @@
 .profile-title p {
   max-width: 520px;
   margin: 14px 0 0;
-  color: #a49bb5;
+  color: #a4a6ac;
   font-size: 14px;
   line-height: 1.8;
 }
@@ -132,7 +132,7 @@
 }
 
 .profile-card:hover {
-  border-color: rgba(167, 139, 250, 0.25);
+  border-color: rgba(98, 130, 255, 0.25);
 }
 
 /* USER DETAILS */
@@ -151,9 +151,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 159, 252, 0.3);
+  border: 1px solid rgba(98, 130, 255, 0.3);
   border-radius: 50%;
-  background: linear-gradient(135deg, #5227ff, #a855f7);
+  background: linear-gradient(135deg, #0000ff, #263aff);
   color: #fff;
   font-size: 26px;
   font-weight: 700;
@@ -172,7 +172,7 @@
 
 .profile-user p {
   margin: 0;
-  color: #a49bb5;
+  color: #a4a6ac;
   font-size: 13px;
   overflow-wrap: anywhere;
 }
@@ -200,7 +200,7 @@
 
 .profile-page .section-heading p {
   margin: 7px 0 0;
-  color: #a49bb5;
+  color: #a4a6ac;
   font-size: 13px;
   line-height: 1.7;
 }
@@ -229,13 +229,13 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #c5bfd2;
+  color: #c6c7cb;
   font-size: 12px;
   font-weight: 600;
 }
 
 .profile-field label svg {
-  color: #a78bfa;
+  color: #6282ff;
 }
 
 .profile-field .field-value,
@@ -249,7 +249,7 @@
   border-radius: 11px;
   outline: none;
   background: rgba(255, 255, 255, 0.045);
-  color: #f5f3ff;
+  color: #f7f8fb;
   font: inherit;
   font-size: 14px;
   line-height: 1.5;
@@ -265,15 +265,15 @@
 
 .profile-field input::placeholder,
 .profile-field textarea::placeholder {
-  color: #81788f;
+  color: #808187;
 }
 
 .profile-field input:focus,
 .profile-field textarea:focus,
 .profile-field select:focus {
-  border-color: #a78bfa;
-  background: rgba(124, 58, 237, 0.07);
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.13);
+  border-color: #6282ff;
+  background: rgba(0, 0, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(0, 0, 255, 0.13);
 }
 
 .profile-field input:disabled,
@@ -284,7 +284,7 @@
 }
 
 .profile-field select option {
-  background: #15101f;
+  background: #10111f;
   color: #fff;
 }
 
@@ -300,7 +300,7 @@
   padding: 12px 19px;
   border: 1px solid transparent;
   border-radius: 11px;
-  background: linear-gradient(110deg, #5227ff, #7c3aed);
+  background: linear-gradient(110deg, #0000ff, #0000ff);
   color: #fff;
   font: inherit;
   font-size: 13px;
@@ -312,7 +312,7 @@
 .edit-profile-btn:hover,
 .save-profile-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(82, 39, 255, 0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 255, 0.3);
 }
 
 .save-profile-btn:disabled {
@@ -329,7 +329,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #c4b5fd;
+  color: #d9dded;
   font-size: 15px;
 }
 
@@ -355,7 +355,7 @@
 }
 
 .profile-button:hover {
-  background: rgba(167, 139, 250, 0.12);
+  background: rgba(98, 130, 255, 0.12);
 }
 
 .profile-avatar {
@@ -364,9 +364,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 159, 252, 0.25);
+  border: 1px solid rgba(98, 130, 255, 0.25);
   border-radius: 50%;
-  background: linear-gradient(135deg, #5227ff, #a855f7);
+  background: linear-gradient(135deg, #0000ff, #263aff);
   color: #fff;
   font-size: 14px;
   font-weight: 600;
@@ -393,7 +393,7 @@
   padding: 10px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 17px;
-  background: #120e1b;
+  background: #0e0f1b;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   animation: profileDrop 0.2s ease;
 }
@@ -446,7 +446,7 @@
 .profile-dropdown .profile-header span {
   max-width: 180px;
   overflow: hidden;
-  color: #a49bb5;
+  color: #a4a6ac;
   font-size: 12px;
   text-overflow: ellipsis;
 }
@@ -467,7 +467,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #e9e4f2;
+  color: #e9eaed;
   text-align: left;
   text-decoration: none;
   font: inherit;
@@ -478,11 +478,11 @@
 }
 
 .profile-item:hover {
-  background: rgba(167, 139, 250, 0.12);
+  background: rgba(98, 130, 255, 0.12);
 }
 
 .profile-item svg {
-  color: #c4b5fd;
+  color: #d9dded;
 }
 
 .logout-item {
@@ -669,7 +669,7 @@
 /* Back to Home hover */
 .profile-back,
 .back-home {
-  color: #b8b1c7;
+  color: #b9babf;
   transition: color 0.25s ease;
 }
 

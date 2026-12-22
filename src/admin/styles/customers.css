@@ -891,3 +891,72 @@
   }
 }
 
+
+/* =========================================================
+   EDIT CUSTOMER MODAL
+========================================================= */
+
+.customer-edit-modal {
+  width: min(520px, 100%);
+  text-align: left;
+}
+
+.customer-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.customer-edit-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customer-edit-grid label.is-wide {
+  grid-column: 1 / -1;
+}
+
+.customer-edit-grid span {
+  color: #4a5059;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.customer-edit-grid input {
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #dfe2e5;
+  border-radius: 8px;
+  color: #171717;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.customer-edit-grid input:focus {
+  border-color: #111;
+  outline: none;
+}
+
+.customer-edit-error {
+  margin-top: 12px !important;
+  color: #dc2626 !important;
+}
+
+.customer-edit-save {
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+}
+
+.customer-edit-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .customer-edit-grid {
+    grid-template-columns: 1fr;
+  }
+}

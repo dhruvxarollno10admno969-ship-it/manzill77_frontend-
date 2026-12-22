@@ -9,29 +9,33 @@ export default function PassengerControl({
   disabled,
 }) {
   return (
-    <div className="passenger-control">
-      <button
-        type="button"
-        onClick={onDecrease}
-        disabled={disabled || passengers === 1}
-        aria-label="Decrease passengers"
-      >
-        <Minus size={18} />
-      </button>
-
+    <div className="bk-passengers">
       <div>
-        <strong>{passengers}</strong>
-        <span>{passengers === 1 ? "Passenger" : "Passengers"}</span>
+        <span className="bk-label">Passengers</span>
+        <small>
+          {disabled ? "Choose a car first" : `This car seats up to ${maxPassengers}`}
+        </small>
       </div>
 
-      <button
-        type="button"
-        onClick={onIncrease}
-        disabled={disabled || passengers >= maxPassengers}
-        aria-label="Increase passengers"
-      >
-        <Plus size={18} />
-      </button>
+      <div className="bk-stepper">
+        <button
+          type="button"
+          onClick={onDecrease}
+          disabled={disabled || passengers <= 1}
+          aria-label="Fewer passengers"
+        >
+          <Minus size={16} />
+        </button>
+        <output aria-live="polite">{passengers}</output>
+        <button
+          type="button"
+          onClick={onIncrease}
+          disabled={disabled || passengers >= maxPassengers}
+          aria-label="More passengers"
+        >
+          <Plus size={16} />
+        </button>
+      </div>
     </div>
   );
 }

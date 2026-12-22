@@ -21,14 +21,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import { db, auth } from "../../firebase";
+import { db } from "../../firebase";
+import { apiRequest } from "../../lib/api";
+import { resolveMediaUrl } from "../../lib/media";
 import "../styles/vehicles.css";
 
 const VEHICLES_COLLECTION = "vehicles";
 const DRIVERS_COLLECTION = "drivers";
-const API_BASE_URL = (
-  import.meta.env.VITE_BACKEND_URL || "http://localhost:5000"
-).replace(/\/$/, "");
 
 const EMPTY_FORM = {
   name: "",
@@ -39,6 +38,7 @@ const EMPTY_FORM = {
   status: "Available",
   image: "",
   description: "",
+  baseFare: "50",
   oneWayPricePerKm: "12",
   roadTripPricePerKm: "12",
   passengers: "4",
@@ -86,11 +86,9 @@ function getDefaultsByType(type) {
 }
 
 function VehicleThumbnail({ src, name }) {
+  // Keyed by src at the call site, so a new image resets the error state.
   const [imageError, setImageError] = useState(false);
-
-  useEffect(() => {
-    setImageError(false);
-  }, [src]);
+  src = resolveMediaUrl(src);
 
   if (!src || imageError) {
     return (
@@ -154,6 +152,8 @@ function AdminVehicles() {
             status: data.status || "Available",
             image: data.image || "",
             description: data.description || "",
+            // Same fallback the backend uses when pricing a trip.
+            baseFare: Number(data.baseFare ?? data.basePrice ?? 50),
             oneWayPricePerKm: Number(
               data.oneWayPricePerKm ?? data.pricePerKm ?? defaults.oneWayPricePerKm
             ),
@@ -251,31 +251,17 @@ function AdminVehicles() {
   }
 
   async function uploadVehicleImage(file) {
-    const currentUser = auth.currentUser;
-
-    if (!currentUser) {
-      throw new Error("Please login as admin before uploading an image.");
-    }
-
-    const token = await currentUser.getIdToken();
     const formData = new FormData();
     formData.append("image", file);
 
-    const response = await fetch(`${API_BASE_URL}/api/vehicles/upload`, {
+    const result = await apiRequest("/api/vehicles/upload", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
       body: formData,
     });
 
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Vehicle image upload failed.");
-    }
-
-    return result.imageUrl;
+    // Store the site-relative path so images keep working if the domain
+    // or backend port ever changes.
+    return result.path || result.imageUrl;
   }
 
   function handleDriverSelection(event) {
@@ -302,7 +288,7 @@ function AdminVehicles() {
 
   function openEditVehicle(vehicle) {
     setSelectedImage(null);
-    setImagePreview(vehicle.image || "");
+    setImagePreview(resolveMediaUrl(vehicle.image));
     setEditingVehicle(vehicle);
 
     setVehicleForm({
@@ -314,6 +300,7 @@ function AdminVehicles() {
       status: vehicle.status,
       image: vehicle.image,
       description: vehicle.description,
+      baseFare: String(vehicle.baseFare),
       oneWayPricePerKm: String(vehicle.oneWayPricePerKm),
       roadTripPricePerKm: String(vehicle.roadTripPricePerKm),
       passengers: String(vehicle.passengers),
@@ -343,6 +330,7 @@ function AdminVehicles() {
     const number = vehicleForm.number.trim();
     const image = vehicleForm.image.trim();
 
+    const baseFare = Number(vehicleForm.baseFare);
     const oneWayPricePerKm = Number(vehicleForm.oneWayPricePerKm);
     const roadTripPricePerKm = Number(vehicleForm.roadTripPricePerKm);
     const passengers = Number(vehicleForm.passengers);
@@ -354,6 +342,8 @@ function AdminVehicles() {
     }
 
     if (
+      !Number.isFinite(baseFare) ||
+      baseFare < 0 ||
       !Number.isFinite(oneWayPricePerKm) ||
       oneWayPricePerKm < 0 ||
       !Number.isFinite(roadTripPricePerKm) ||
@@ -363,7 +353,7 @@ function AdminVehicles() {
       !Number.isInteger(luggage) ||
       luggage < 0
     ) {
-      setError("Enter valid trip prices, passenger capacity and luggage capacity.");
+      setError("Enter a valid base fare, trip prices, passenger capacity and luggage capacity.");
       return;
     }
 
@@ -393,6 +383,7 @@ function AdminVehicles() {
         status: vehicleForm.status,
         image: finalImage,
         description: vehicleForm.description.trim(),
+        baseFare,
         oneWayPricePerKm,
         roadTripPricePerKm,
         // Backward compatibility: older pages still read pricePerKm.
@@ -638,7 +629,7 @@ function AdminVehicles() {
                   <tr key={vehicle.firebaseId}>
                     <td>
                       <div className="vehicles-name-cell">
-                        <VehicleThumbnail src={vehicle.image} name={vehicle.name} />
+                        <VehicleThumbnail key={vehicle.image || "none"} src={vehicle.image} name={vehicle.name} />
                         <div>
                           <strong>{vehicle.name}</strong>
                         </div>
@@ -790,6 +781,19 @@ function AdminVehicles() {
                     min="0"
                     step="0.5"
                     value={vehicleForm.oneWayPricePerKm}
+                    onChange={updateField}
+                    required
+                  />
+                </label>
+
+                <label className="vehicles-form-group">
+                  <span><IndianRupee size={15} /> One Way Base Fare *</span>
+                  <input
+                    name="baseFare"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={vehicleForm.baseFare}
                     onChange={updateField}
                     required
                   />

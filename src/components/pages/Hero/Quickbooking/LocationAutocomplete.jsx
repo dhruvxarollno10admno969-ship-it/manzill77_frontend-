@@ -34,19 +34,22 @@
     const [error, setError] = useState("");
     const [isOpen, setIsOpen] = useState(false);
     const skipNextSearch = useRef(false);
+    // Only search after the user types: a prefilled value (e.g. coming from
+    // Quick Booking) shouldn't pop the suggestion list open.
+    const userTyped = useRef(false);
+    const hasQuery = Boolean(value && value.trim().length >= 3);
     // Google Places autocomplete
     useEffect(() => {
+      // handleSelect already cleared the list; don't search the chosen address.
       if (skipNextSearch.current) {
-    skipNextSearch.current = false;
-    setSuggestions([]);
-    setIsOpen(false);
-    return;
-  }
-      if (!value || value.trim().length < 3) {
-        setSuggestions([]);
-        setIsOpen(false);
+        skipNextSearch.current = false;
         return;
       }
+
+      if (!userTyped.current) return;
+
+      // Short input: the list is hidden at render time (see hasQuery).
+      if (!value || value.trim().length < 3) return;
 
       let cancelled = false;
 
@@ -206,6 +209,7 @@
     };
 
     const handleInputChange = (e) => {
+      userTyped.current = true;
       onChange(e.target.value);
       onSelect?.(null);
       setError("");
@@ -252,7 +256,7 @@
       ) : null}
     </div>
 
-    {isOpen && suggestions.length > 0 && (
+    {isOpen && hasQuery && suggestions.length > 0 && (
       <div className="location-suggestions">
         {suggestions.map((item, index) => {
           const prediction = item.placePrediction;

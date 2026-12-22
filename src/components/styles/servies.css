@@ -1,14 +1,14 @@
 /* =========================================================
    MANZILL 777 — PREMIUM SERVICES
-   Footer-inspired purple theme
+   Footer-inspired blue theme
 ========================================================= */
 
 .services-section {
-  --services-purple: #7c3aed;
-  --services-violet: #5227ff;
-  --services-pink: #ff9ffc;
-  --services-text: #f5f3ff;
-  --services-muted: #a7a1b7;
+  --services-blue: #0000ff;
+  --services-royal: #0000ff;
+  --services-sky: #6282ff;
+  --services-text: #f7f8fb;
+  --services-muted: #a9aaaf;
 
   position: relative;
   isolation: isolate;
@@ -22,15 +22,15 @@
   background:
     radial-gradient(
       ellipse at 12% 15%,
-      rgba(82, 39, 255, 0.16),
+      rgba(0, 0, 255, 0.16),
       transparent 38%
     ),
     radial-gradient(
       ellipse at 88% 75%,
-      rgba(255, 159, 252, 0.08),
+      rgba(98, 130, 255, 0.08),
       transparent 35%
     ),
-    #08070d;
+    #07070d;
 
   color: var(--services-text);
   font-family: inherit;
@@ -58,9 +58,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    #5227ff,
-    #ff9ffc,
-    #5227ff,
+    #0000ff,
+    #6282ff,
+    #0000ff,
     transparent
   );
 
@@ -81,7 +81,7 @@
   height: 450px;
 
   border-radius: 50%;
-  background: rgba(82, 39, 255, 0.08);
+  background: rgba(0, 0, 255, 0.08);
   filter: blur(100px);
 
   pointer-events: none;
@@ -108,7 +108,7 @@
 
   margin: 0 0 25px;
 
-  color: #c4a3ff;
+  color: #6282ff;
   font-family: "DM Sans", sans-serif;
   font-size: 10px;
   font-weight: 800;
@@ -125,8 +125,8 @@
 
   background: linear-gradient(
     90deg,
-    #5227ff,
-    #ff9ffc
+    #0000ff,
+    #6282ff
   );
 }
 
@@ -146,9 +146,9 @@
 
   background: linear-gradient(
     100deg,
-    #a78bfa 0%,
-    #c084fc 48%,
-    #ff9ffc 100%
+    #6282ff 0%,
+    #6282ff 48%,
+    #6282ff 100%
   );
 
   -webkit-background-clip: text;
@@ -203,7 +203,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 24px;
 
-  background: #100c18;
+  background: #0c0d18;
   color: #ffffff;
   text-decoration: none;
 
@@ -239,7 +239,7 @@
   min-height: 390px;
 
   overflow: hidden;
-  background: #171321;
+  background: #131421;
 }
 
 .service-image {
@@ -261,9 +261,9 @@
 
   background: linear-gradient(
     135deg,
-    rgba(82, 39, 255, 0.12),
+    rgba(0, 0, 255, 0.12),
     transparent 55%,
-    rgba(8, 7, 13, 0.18)
+    rgba(7, 7, 13, 0.18)
   );
 
   pointer-events: none;
@@ -294,13 +294,13 @@
   background:
     radial-gradient(
       ellipse at 100% 0%,
-      rgba(124, 58, 237, 0.19),
+      rgba(0, 0, 255, 0.19),
       transparent 50%
     ),
     linear-gradient(
       145deg,
-      #1b1230,
-      #100c18 72%
+      #121430,
+      #0c0d18 72%
     );
 }
 
@@ -311,7 +311,7 @@
 .service-number {
   width: fit-content;
 
-  color: #c4a3ff;
+  color: #6282ff;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -343,7 +343,7 @@
   max-width: 420px;
   margin: 0;
 
-  color: rgba(245, 243, 255, 0.65);
+  color: rgba(247, 248, 251, 0.65);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -373,7 +373,7 @@
 
 .service-card:hover .service-link {
   gap: 14px;
-  border-color: #ff9ffc;
+  border-color: #6282ff;
 }
 
 /* =========================================================
@@ -391,10 +391,10 @@
 
   box-sizing: border-box;
 
-  border: 1px solid rgba(196, 163, 255, 0.3);
+  border: 1px solid rgba(98, 130, 255, 0.3);
   border-radius: 50%;
 
-  background: rgba(124, 58, 237, 0.16);
+  background: rgba(0, 0, 255, 0.16);
   color: #ffffff;
 
   transition:
@@ -406,11 +406,11 @@
 .service-card:hover .service-arrow {
   transform: translate(4px, -4px);
 
-  border-color: #c4a3ff;
+  border-color: #6282ff;
   background: linear-gradient(
     135deg,
-    #7c3aed,
-    #5227ff
+    #0000ff,
+    #0000ff
   );
 }
 
@@ -421,11 +421,11 @@
 .service-card:hover {
   transform: translateY(-5px);
 
-  border-color: rgba(167, 139, 250, 0.5);
+  border-color: rgba(98, 130, 255, 0.5);
 
   box-shadow:
-    0 25px 65px rgba(82, 39, 255, 0.16),
-    0 0 30px rgba(124, 58, 237, 0.05);
+    0 25px 65px rgba(0, 0, 255, 0.16),
+    0 0 30px rgba(0, 0, 255, 0.05);
 }
 
 /* =========================================================
@@ -592,7 +592,7 @@
   }
 }
 /* =========================================================
-   SERVICES — SOFT PURPLE DROP LIGHT
+   SERVICES — SOFT BLUE DROP LIGHT
 ========================================================= */
 
 .services-section {
@@ -614,13 +614,13 @@
 
   border-radius: 50%;
 
-  background: rgba(124, 58, 237, 0.30);
+  background: rgba(0, 0, 255, 0.30);
 
   filter: blur(120px);
   pointer-events: none;
 }
 
-/* Purple light near the bottom-left */
+/* Blue light near the bottom-left */
 .services-list::before {
   content: "";
   position: absolute;
@@ -634,13 +634,13 @@
 
   border-radius: 50%;
 
-  background: rgba(82, 39, 255, 0.22);
+  background: rgba(0, 0, 255, 0.22);
 
   filter: blur(110px);
   pointer-events: none;
 }
 
-/* Pink accent light */
+/* Blue accent light */
 .services-list::after {
   content: "";
   position: absolute;
@@ -654,7 +654,7 @@
 
   border-radius: 50%;
 
-  background: rgba(255, 159, 252, 0.14);
+  background: rgba(98, 130, 255, 0.14);
 
   filter: blur(100px);
   pointer-events: none;

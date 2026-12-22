@@ -4,9 +4,37 @@ import { ArrowUpRight, Users, BriefcaseBusiness, CarFront } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { db } from "../firebase";
+import { resolveMediaUrl } from "../lib/media";
 import Title from "../components/pages/Title";
 import "./fleet.css";
 import "../components/styles/Title.css";
+
+function FleetImage({ src, name, type }) {
+  const [failed, setFailed] = useState(false);
+  const url = resolveMediaUrl(src);
+
+  if (!url || failed) {
+    return (
+      <div className="fleet-image-placeholder">
+        <CarFront size={56} strokeWidth={1.4} />
+        <span>{type || "Photo coming soon"}</span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={url}
+      alt={name || "MANZILL vehicle"}
+      loading="lazy"
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+const firstDefined = (...values) =>
+  values.find((value) => value !== undefined && value !== null && value !== "");
 
 function Fleet() {
   const [vehicles, setVehicles] = useState([]);
@@ -40,7 +68,7 @@ function Fleet() {
   }, []);
 
   return (
-    <main className="fleet-page" id="fleet">
+    <div className="fleet-page" id="fleet">
       <section className="fleet-section">
         {/* REUSABLE SECTION TITLE */}
         <Title
@@ -84,21 +112,11 @@ function Fleet() {
               >
                 {/* VEHICLE IMAGE */}
                 <div className="fleet-image">
-                  {vehicle.image ? (
-                    <img
-                      src={vehicle.image}
-                      alt={vehicle.name || "MANZILL vehicle"}
-                      loading="lazy"
-                      onError={(event) => {
-                        event.currentTarget.style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="fleet-image-placeholder">
-                      <CarFront size={64} />
-                      <span>{vehicle.type || "Vehicle"}</span>
-                    </div>
-                  )}
+                  <FleetImage
+                    src={vehicle.image || vehicle.imageUrl}
+                    name={vehicle.name}
+                    type={vehicle.type}
+                  />
 
                   {vehicle.category && (
                     <span className="fleet-tag">{vehicle.category}</span>
@@ -116,7 +134,7 @@ function Fleet() {
                   </div>
 
                   <p className="fleet-price">
-                    ₹{vehicle.pricePerKm ?? vehicle.price ?? 0}
+                    ₹{firstDefined(vehicle.oneWayPricePerKm, vehicle.pricePerKm, vehicle.price, 0)}
                     <span>/ km</span>
                   </p>
                 </div>
@@ -130,7 +148,7 @@ function Fleet() {
                 <div className="fleet-features">
                   <span>
                     <Users size={15} />
-                    {vehicle.passengers ?? "—"} Passengers
+                    {firstDefined(vehicle.seats, vehicle.capacity, vehicle.maxPassengers, vehicle.passengers, "—")} Passengers
                   </span>
 
                   <span>
@@ -153,7 +171,7 @@ function Fleet() {
 
                   {vehicle.status === "Available" ? (
                     <Link
-                      to="/booking"
+                      to={`/booking?vehicle=${encodeURIComponent(vehicle.id)}`}
                       className="fleet-book-button"
                       aria-label={`Book ${
                         vehicle.name || vehicle.type || "vehicle"
@@ -180,7 +198,7 @@ function Fleet() {
           <span className="fleet-footer-line" />
         </div>
       </section>
-    </main>
+    </div>
   );
 }
 

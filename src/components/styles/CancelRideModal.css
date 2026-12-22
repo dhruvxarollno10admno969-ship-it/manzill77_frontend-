@@ -1,0 +1,413 @@
+/* MANZILL 777 — CANCEL RIDE DIALOG */
+
+.cancel-ride-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(3, 3, 10, 0.72);
+  backdrop-filter: blur(6px);
+  animation: cancel-ride-fade 0.18s ease;
+}
+
+.cancel-ride-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid rgba(98, 130, 255, 0.18);
+  border-radius: 20px;
+  background: #0d0e19;
+  color: #fff;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  outline: none;
+  animation: cancel-ride-rise 0.22s ease;
+}
+
+.cancel-ride-dialog *,
+.cancel-ride-dialog *::before,
+.cancel-ride-dialog *::after {
+  box-sizing: border-box;
+}
+
+.cancel-ride-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cancel-ride-header span {
+  color: #6282ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.cancel-ride-header h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.cancel-ride-header button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #aaabb1;
+  cursor: pointer;
+}
+
+.cancel-ride-header button:hover:not(:disabled) {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cancel-ride-summary {
+  margin: 18px 0 14px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.cancel-ride-summary p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 5px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cancel-ride-summary p span {
+  color: #6282ff;
+}
+
+.cancel-ride-summary p b {
+  font-weight: 600;
+}
+
+.cancel-ride-summary small {
+  color: #9e9fa4;
+  font-size: 12px;
+}
+
+/* Charge banner */
+
+.cancel-ride-charge {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  font-size: 13px;
+}
+
+.cancel-ride-charge > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cancel-ride-charge strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+}
+
+.cancel-ride-charge p {
+  margin: 0;
+  color: inherit;
+  line-height: 1.5;
+  opacity: 0.88;
+}
+
+.cancel-ride-charge a {
+  display: inline-block;
+  margin-top: 6px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.cancel-ride-charge.is-loading {
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #9e9fa4;
+}
+
+.cancel-ride-charge.is-free {
+  border: 1px solid rgba(74, 222, 128, 0.28);
+  background: rgba(34, 197, 94, 0.08);
+  color: #86efac;
+}
+
+.cancel-ride-charge.is-charged {
+  border: 1px solid rgba(251, 191, 36, 0.32);
+  background: rgba(245, 158, 11, 0.08);
+  color: #fcd34d;
+}
+
+.cancel-ride-charge.is-blocked {
+  border: 1px solid rgba(248, 113, 113, 0.32);
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+}
+
+.cancel-ride-spin {
+  animation: cancel-ride-spin 0.9s linear infinite;
+}
+
+/* Policy */
+
+.cancel-ride-policy {
+  margin-top: 12px;
+}
+
+.cancel-ride-policy > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #6282ff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-ride-policy > button svg {
+  transition: transform 0.2s ease;
+}
+
+.cancel-ride-policy > button svg.is-open {
+  transform: rotate(180deg);
+}
+
+.cancel-ride-policy ul {
+  margin: 10px 0 0;
+  padding: 4px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 11px;
+  list-style: none;
+}
+
+.cancel-ride-policy li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #aaabb1;
+  font-size: 12px;
+}
+
+.cancel-ride-policy li:last-child {
+  border-bottom: 0;
+}
+
+.cancel-ride-policy li b {
+  color: #fff;
+  white-space: nowrap;
+}
+
+/* Reasons */
+
+.cancel-ride-reasons {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.cancel-ride-reasons legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cancel-ride-reasons label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  color: #d4d4d8;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cancel-ride-reasons label:hover {
+  border-color: rgba(98, 130, 255, 0.35);
+}
+
+.cancel-ride-reasons label.is-selected {
+  border-color: #6282ff;
+  background: rgba(98, 130, 255, 0.08);
+  color: #fff;
+}
+
+.cancel-ride-reasons input {
+  accent-color: #6282ff;
+}
+
+.cancel-ride-reasons textarea {
+  width: 100%;
+  margin-top: 3px;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.cancel-ride-reasons textarea:focus {
+  border-color: #6282ff;
+  outline: none;
+}
+
+.cancel-ride-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #fca5a5;
+  font-size: 13px;
+}
+
+/* Actions */
+
+.cancel-ride-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel-ride-actions button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.cancel-ride-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cancel-ride-keep {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #fff;
+}
+
+.cancel-ride-keep:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cancel-ride-confirm {
+  border: 1px solid #ef4444;
+  background: #dc2626;
+  color: #fff;
+}
+
+.cancel-ride-confirm:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+@media (max-width: 480px) {
+  .cancel-ride-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .cancel-ride-dialog {
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .cancel-ride-actions {
+    flex-direction: column-reverse;
+  }
+}
+
+@keyframes cancel-ride-fade {
+  from { opacity: 0; }
+}
+
+@keyframes cancel-ride-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes cancel-ride-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cancel-ride-overlay,
+  .cancel-ride-dialog,
+  .cancel-ride-spin {
+    animation: none;
+  }
+}
+
+/* Cancellation details on a cancelled ride card (My Rides) */
+
+.my-ride-cancellation {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: 13px;
+  background: rgba(239, 68, 68, 0.04);
+  font-size: 13px;
+}
+
+.my-ride-cancellation h4 {
+  margin: 0 0 8px;
+  color: #fca5a5;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+.my-ride-cancellation dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.my-ride-cancellation dt {
+  color: #9e9fa4;
+}
+
+.my-ride-cancellation dd {
+  margin: 0;
+  color: #fff;
+}
+
+.my-ride-cancellation .charge-due {
+  color: #fcd34d;
+}
+
+.my-ride-cancellation .charge-settled {
+  color: #86efac;
+}

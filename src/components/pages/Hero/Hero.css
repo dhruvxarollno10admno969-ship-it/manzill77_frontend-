@@ -12,15 +12,15 @@
   background:
     radial-gradient(
       circle at 18% 35%,
-      rgba(124, 58, 237, 0.16),
+      rgba(0, 0, 255, 0.16),
       transparent 32%
     ),
     radial-gradient(
       circle at 82% 50%,
-      rgba(255, 159, 252, 0.09),
+      rgba(98, 130, 255, 0.09),
       transparent 30%
     ),
-    #08060d;
+    #06060d;
 }
 
 
@@ -57,16 +57,16 @@
   background:
     linear-gradient(
       90deg,
-      rgba(8, 6, 13, 0.82) 0%,
-      rgba(8, 6, 13, 0.48) 42%,
-      rgba(8, 6, 13, 0.20) 72%,
-      rgba(8, 6, 13, 0.52) 100%
+      rgba(6, 6, 13, 0.82) 0%,
+      rgba(6, 6, 13, 0.48) 42%,
+      rgba(6, 6, 13, 0.20) 72%,
+      rgba(6, 6, 13, 0.52) 100%
     ),
     linear-gradient(
       180deg,
-      rgba(8, 6, 13, 0.10) 0%,
-      rgba(8, 6, 13, 0.20) 60%,
-      #08060d 100%
+      rgba(6, 6, 13, 0.10) 0%,
+      rgba(6, 6, 13, 0.20) 60%,
+      #06060d 100%
     );
 }
 
@@ -123,7 +123,7 @@
 
   margin: 0 0 25px;
 
-  color: #c9c2d8;
+  color: #cacbd0;
 
   font-family: "DM Sans", sans-serif;
   font-size: 11px;
@@ -142,11 +142,11 @@
 
   border-radius: 50%;
 
-  background: #ff9ffc;
+  background: #6282ff;
 
   box-shadow:
-    0 0 8px rgba(255, 159, 252, 0.9),
-    0 0 20px rgba(255, 159, 252, 0.55);
+    0 0 8px rgba(98, 130, 255, 0.9),
+    0 0 20px rgba(98, 130, 255, 0.55);
 }
 
 
@@ -189,9 +189,9 @@
   background:
     linear-gradient(
       100deg,
-      #a78bfa 0%,
-      #c084fc 48%,
-      #ff9ffc 100%
+      #6282ff 0%,
+      #6282ff 48%,
+      #6282ff 100%
     );
 
   -webkit-background-clip: text;
@@ -201,7 +201,7 @@
 
   filter:
     drop-shadow(
-      0 0 20px rgba(192, 132, 252, 0.22)
+      0 0 20px rgba(98, 130, 255, 0.22)
     );
 }
 
@@ -215,7 +215,7 @@
 
   margin: 30px 0 35px;
 
-  color: #aaa4b8;
+  color: #abacb1;
 
   font-family: "DM Sans", sans-serif;
 
@@ -260,14 +260,14 @@
   background:
     linear-gradient(
       135deg,
-      #7c3aed,
-      #a855f7
+      #0000ff,
+      #263aff
     );
 
   border: 1px solid rgba(255, 255, 255, 0.14);
 
   box-shadow:
-    0 12px 30px rgba(124, 58, 237, 0.28),
+    0 12px 30px rgba(0, 0, 255, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.20);
 
   transition:
@@ -281,8 +281,8 @@
   transform: translateY(-3px);
 
   box-shadow:
-    0 17px 38px rgba(168, 85, 247, 0.38),
-    0 0 28px rgba(255, 159, 252, 0.16);
+    0 17px 38px rgba(38, 58, 255, 0.38),
+    0 0 28px rgba(98, 130, 255, 0.16);
 }
 
 
@@ -301,7 +301,7 @@
 
   border-radius: 12px;
 
-  color: #ddd7e7;
+  color: #dddee1;
   text-decoration: none;
 
   font-family: "DM Sans", sans-serif;
@@ -327,7 +327,7 @@
 
   background: rgba(255, 255, 255, 0.07);
 
-  border-color: rgba(255, 159, 252, 0.25);
+  border-color: rgba(98, 130, 255, 0.25);
 }
 
 
@@ -362,7 +362,7 @@
 
 
 .trust-item span {
-  color: #817a8d;
+  color: #818286;
 
   font-size: 10px;
   font-weight: 500;
@@ -397,8 +397,8 @@
   background:
     linear-gradient(
       145deg,
-      rgba(28, 21, 43, 0.88),
-      rgba(12, 9, 19, 0.82)
+      rgba(21, 22, 43, 0.88),
+      rgba(9, 10, 19, 0.82)
     );
 
   border:
@@ -408,7 +408,7 @@
 
   box-shadow:
     0 30px 90px rgba(0, 0, 0, 0.48),
-    0 0 60px rgba(124, 58, 237, 0.12),
+    0 0 60px rgba(0, 0, 255, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
   backdrop-filter: blur(24px);
@@ -434,7 +434,7 @@
 
   margin-bottom: 8px;
 
-  color: #b794ff;
+  color: #6282ff;
 
   font-size: 10px;
   font-weight: 800;
@@ -465,13 +465,13 @@
 
   border-radius: 12px;
 
-  color: #d6c5ff;
+  color: #d9dded;
 
   background:
     linear-gradient(
       135deg,
-      rgba(124, 58, 237, 0.20),
-      rgba(255, 159, 252, 0.10)
+      rgba(0, 0, 255, 0.20),
+      rgba(98, 130, 255, 0.10)
     );
 
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -521,7 +521,7 @@
 
   margin-bottom: 4px;
 
-  color: #898292;
+  color: #88898c;
 
   font-size: 10px;
   font-weight: 700;
@@ -534,7 +534,7 @@
 .location-input p {
   margin: 0;
 
-  color: #e8e3ef;
+  color: #e7e8eb;
 
   font-size: 13px;
   font-weight: 500;
@@ -556,20 +556,20 @@
 
 
 .input-dot.pickup {
-  background: #a78bfa;
+  background: #6282ff;
 
   box-shadow:
-    0 0 10px rgba(167, 139, 250, 0.8),
-    0 0 18px rgba(167, 139, 250, 0.3);
+    0 0 10px rgba(98, 130, 255, 0.8),
+    0 0 18px rgba(98, 130, 255, 0.3);
 }
 
 
 .input-dot.destination {
-  background: #ff9ffc;
+  background: #6282ff;
 
   box-shadow:
-    0 0 10px rgba(255, 159, 252, 0.8),
-    0 0 18px rgba(255, 159, 252, 0.3);
+    0 0 10px rgba(98, 130, 255, 0.8),
+    0 0 18px rgba(98, 130, 255, 0.3);
 }
 
 
@@ -586,8 +586,8 @@
   background:
     linear-gradient(
       to bottom,
-      #a78bfa,
-      #ff9ffc
+      #6282ff,
+      #6282ff
     );
 
   opacity: 0.55;
@@ -624,15 +624,15 @@
   background:
     linear-gradient(
       135deg,
-      #6d28d9,
-      #a855f7
+      #0000ff,
+      #263aff
     );
 
   border:
     1px solid rgba(255, 255, 255, 0.12);
 
   box-shadow:
-    0 10px 28px rgba(124, 58, 237, 0.25),
+    0 10px 28px rgba(0, 0, 255, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
   transition:
@@ -648,12 +648,12 @@
   background:
     linear-gradient(
       135deg,
-      #7c3aed,
-      #c084fc
+      #0000ff,
+      #6282ff
     );
 
   box-shadow:
-    0 14px 34px rgba(168, 85, 247, 0.35);
+    0 14px 34px rgba(38, 58, 255, 0.35);
 }
 
 
@@ -664,7 +664,7 @@
 .booking-note {
   margin: 15px 0 0;
 
-  color: #716a7b;
+  color: #707175;
 
   font-size: 10px;
   text-align: center;

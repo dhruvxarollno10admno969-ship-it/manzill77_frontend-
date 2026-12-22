@@ -5,7 +5,6 @@ import {
   UserRoundCog,
   Car,
   IndianRupee,
-  Settings,
   MessageSquareQuote,
   ArrowLeft,
   X,

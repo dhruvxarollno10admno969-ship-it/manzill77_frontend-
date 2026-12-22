@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
+import { apiRequest } from "../../lib/api";
 
 import {
   Search,
@@ -8,7 +9,6 @@ import {
   Mail,
   Phone,
   MapPin,
-  User,
   CalendarDays,
   Globe,
   Map,
@@ -21,10 +21,26 @@ import { db } from "../../firebase";
 
 import "../styles/customers.css";
 
+const EMPTY_EDIT = { name: "", phone: "", address: "", city: "", state: "", country: "" };
+
 // =====================================================
 // CUSTOMER MANAGEMENT
 // FIREBASE / FIRESTORE VERSION
 // =====================================================
+
+// Firestore Timestamp, Date or date string -> "17 December 2026".
+const formatDate = (dateValue) => {
+  if (!dateValue) return "—";
+
+  const date = dateValue?.toDate ? dateValue.toDate() : new Date(dateValue);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+};
 
 const Customer = () => {
   // ===================================================
@@ -48,9 +64,6 @@ const Customer = () => {
   // ===================================================
 
   useEffect(() => {
-    setLoading(true);
-    setError("");
-
     /*
       IMPORTANT:
 
@@ -72,7 +85,9 @@ const Customer = () => {
               uid
     */
 
-    const customersRef = collection(db, "users");
+    // Signup, Complete Profile and Profile all write to "customers"
+    // ("users" only holds a few legacy records).
+    const customersRef = collection(db, "customers");
 
     /*
       We don't require createdAt because your current
@@ -83,11 +98,12 @@ const Customer = () => {
       customersRef,
 
       (snapshot) => {
-        const customerData = snapshot.docs.map((doc) => {
-          const data = doc.data();
+        const customerData = snapshot.docs.map((snap) => {
+          const data = snap.data();
 
           return {
-            id: data.uid || doc.id,
+            docId: snap.id,
+            id: data.uid || snap.id,
 
             name: data.name || "Unknown Customer",
 
@@ -103,7 +119,7 @@ const Customer = () => {
 
             country: data.country || "",
 
-            uid: data.uid || doc.id,
+            uid: data.uid || snap.id,
 
             status: data.status || "Active",
 
@@ -129,43 +145,6 @@ const Customer = () => {
     return () => unsubscribe();
   }, []);
 
-  // ===================================================
-  // FORMAT FIREBASE DATE
-  // ===================================================
-
-  const formatDate = (dateValue) => {
-    try {
-      if (!dateValue) {
-        return "—";
-      }
-
-      // Firestore Timestamp
-      if (dateValue?.toDate) {
-        return dateValue.toDate().toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "long",
-          year: "numeric",
-        });
-      }
-
-      // JavaScript Date
-      const date = new Date(dateValue);
-
-      if (Number.isNaN(date.getTime())) {
-        return "—";
-      }
-
-      return date.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      });
-    } catch (error) {
-      console.error("Date formatting error:", error);
-
-      return "—";
-    }
-  };
 
   // ===================================================
   // SEARCH
@@ -208,22 +187,52 @@ const Customer = () => {
   // EDIT CUSTOMER
   // ===================================================
 
+  const [editing, setEditing] = useState(null);
+  const [editForm, setEditForm] = useState(EMPTY_EDIT);
+  const [editError, setEditError] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+
   const handleEdit = (customer) => {
-    console.log("Edit customer:", customer);
+    const blankIfPlaceholder = (value, placeholder) => (value === placeholder ? "" : value || "");
+    setEditing(customer);
+    setEditError("");
+    setEditForm({
+      name: blankIfPlaceholder(customer.name, "Unknown Customer"),
+      phone: blankIfPlaceholder(customer.phone, "No phone"),
+      address: blankIfPlaceholder(customer.address, "Address not available"),
+      city: customer.city || "",
+      state: customer.state || "",
+      country: customer.country || "",
+    });
+  };
 
-    /*
-      We can create a Firebase edit modal next.
+  const saveEdit = async (event) => {
+    event.preventDefault();
+    const clean = Object.fromEntries(
+      Object.entries(editForm).map(([key, value]) => [key, value.replace(/\s+/g, " ").trim()])
+    );
 
-      Example fields:
+    if (clean.name.length < 2) return setEditError("Please enter the customer's full name.");
+    if (!/^\+?[0-9\s-]{7,15}$/.test(clean.phone)) {
+      return setEditError("Please enter a valid phone number.");
+    }
 
-      name
-      email
-      phone
-      address
-      city
-      state
-      country
-    */
+    setSavingEdit(true);
+    setEditError("");
+    try {
+      await updateDoc(doc(db, "customers", editing.docId), {
+        ...clean,
+        updatedAt: serverTimestamp(),
+      });
+      setSelectedCustomer((previous) =>
+        previous?.docId === editing.docId ? { ...previous, ...clean } : previous
+      );
+      setEditing(null);
+    } catch (err) {
+      setEditError(err.message || "Could not save the changes.");
+    } finally {
+      setSavingEdit(false);
+    }
   };
 
   // ===================================================
@@ -238,24 +247,29 @@ const Customer = () => {
   // CONFIRM DELETE
   // ===================================================
 
-  const confirmDelete = () => {
-    /*
-      IMPORTANT:
+  const [deleting, setDeleting] = useState(false);
 
-      We are NOT deleting the Firebase account here.
+  const confirmDelete = async () => {
+    if (!customerToDelete || deleting) return;
 
-      Firebase Authentication users and Firestore
-      documents are separate.
+    setDeleting(true);
+    setError("");
 
-      We'll implement secure admin-only deletion
-      through backend/Admin SDK later.
+    try {
+      await apiRequest(`/api/admin/customers/${customerToDelete.uid}`, {
+        method: "DELETE",
+      });
 
-      For now this just closes the confirmation.
-    */
-
-    console.log("Delete requested:", customerToDelete);
-
-    setCustomerToDelete(null);
+      if (selectedCustomer?.uid === customerToDelete.uid) {
+        setSelectedCustomer(null);
+      }
+      setCustomerToDelete(null);
+    } catch (err) {
+      setError(err.message || "Could not delete this customer.");
+      setCustomerToDelete(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   // ===================================================
@@ -733,6 +747,55 @@ const Customer = () => {
           DELETE CONFIRMATION
       ===================================================== */}
 
+      {editing && (
+        <div className="delete-modal-overlay" onClick={() => !savingEdit && setEditing(null)}>
+          <form
+            className="delete-modal customer-edit-modal"
+            onSubmit={saveEdit}
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="customer-edit-title"
+          >
+            <h3 id="customer-edit-title">Edit Customer</h3>
+            <p>{editing.email}</p>
+
+            <div className="customer-edit-grid">
+              {[
+                ["name", "Full name", true],
+                ["phone", "Phone", true],
+                ["address", "Address", false, true],
+                ["city", "City"],
+                ["state", "State"],
+                ["country", "Country"],
+              ].map(([field, label, required, wide]) => (
+                <label key={field} className={wide ? "is-wide" : ""}>
+                  <span>{label}</span>
+                  <input
+                    value={editForm[field]}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, [field]: e.target.value }))}
+                    required={required}
+                    maxLength={field === "address" ? 300 : 100}
+                    autoFocus={field === "name"}
+                  />
+                </label>
+              ))}
+            </div>
+
+            {editError && <p className="customer-edit-error">{editError}</p>}
+
+            <div className="delete-modal-actions">
+              <button type="button" className="cancel-delete" onClick={() => setEditing(null)} disabled={savingEdit}>
+                Cancel
+              </button>
+              <button type="submit" className="customer-edit-save" disabled={savingEdit}>
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {customerToDelete && (
         <div className="delete-modal-overlay">
           <div className="delete-modal">
@@ -745,7 +808,7 @@ const Customer = () => {
               <strong>{customerToDelete.name}</strong>
               ?
               <br />
-              This action will require Firebase Admin permission.
+              This deletes their profile and login. Their past bookings are kept.
             </p>
 
             <div className="delete-modal-actions">
@@ -756,8 +819,12 @@ const Customer = () => {
                 Cancel
               </button>
 
-              <button className="confirm-delete" onClick={confirmDelete}>
-                Remove Customer
+              <button
+                className="confirm-delete"
+                onClick={confirmDelete}
+                disabled={deleting}
+              >
+                {deleting ? "Removing..." : "Remove Customer"}
               </button>
             </div>
           </div>

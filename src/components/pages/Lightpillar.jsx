@@ -5,8 +5,8 @@ import * as THREE from 'three';
 import '../styles/Lightpillar.css';
 
 const LightPillar = ({
-  topColor = '#5227FF',
-  bottomColor = '#FF9FFC',
+  topColor = '#ffffff',
+  bottomColor = '#e0e0e0',
   intensity = 1.0,
   rotationSpeed = 0.3,
   interactive = false,
@@ -30,15 +30,10 @@ const LightPillar = ({
   const mouseRef = useRef(new THREE.Vector2(0, 0));
   const timeRef = useRef(0);
   const rotationSpeedRef = useRef(rotationSpeed);
-  const [webGLSupported, setWebGLSupported] = useState(true);
-
-  useEffect(() => {
+  const [webGLSupported, setWebGLSupported] = useState(() => {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (!gl) {
-      setWebGLSupported(false);
-    }
-  }, []);
+    return Boolean(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+  });
 
   useEffect(() => {
     if (!containerRef.current || !webGLSupported) return;
@@ -83,7 +78,9 @@ const LightPillar = ({
         stencil: false,
         depth: false
       });
-    } catch (error) {
+    } catch {
+      // Context creation can still fail (e.g. GPU blocklisted): hide the effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setWebGLSupported(false);
       return;
     }

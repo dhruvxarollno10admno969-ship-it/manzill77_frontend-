@@ -1,26 +1,24 @@
-import { Navigate, Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "./firebase";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import PageLoader from "./components/common/PageLoader";
 
 function PrivateRoute() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading } = useAuth();
+  const location = useLocation();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
+  if (loading) return <PageLoader label="Checking your account..." />;
 
-    return unsubscribe;
-  }, []);
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
-
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  // Remember where the user was going (and any booking state) so login can
+  // send them back.
+  return user ? (
+    <Outlet />
+  ) : (
+    <Navigate
+      to="/login"
+      replace
+      state={{ from: location.pathname + location.search, fromState: location.state }}
+    />
+  );
 }
 
 export default PrivateRoute;

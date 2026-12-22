@@ -24,15 +24,15 @@
   overflow: hidden;
 
   background:
-    radial-gradient(ellipse at 12% 15%, rgba(82, 39, 255, .15), transparent 38%),
-    radial-gradient(ellipse at 90% 85%, rgba(255, 159, 252, .09), transparent 35%),
-    #08060d;
+    radial-gradient(ellipse at 12% 15%, rgba(0, 0, 255, .15), transparent 38%),
+    radial-gradient(ellipse at 90% 85%, rgba(98, 130, 255, .09), transparent 35%),
+    #06060d;
 
   color: #ffffff;
   font-family: "DM Sans", sans-serif;
 }
 
-/* FULL-WIDTH BOTTOM PURPLE/PINK GLOW */
+/* FULL-WIDTH BOTTOM BLUE GLOW */
 
 .signup-page::after {
   content: "";
@@ -50,15 +50,15 @@
   background:
     radial-gradient(
       ellipse 100% 85% at 50% 100%,
-      rgba(255, 105, 220, 0.38) 0%,
-      rgba(255, 105, 220, 0.20) 35%,
+      rgba(98, 130, 255, 0.38) 0%,
+      rgba(98, 130, 255, 0.20) 35%,
       transparent 75%
     ),
     linear-gradient(
       to top,
-      rgba(82, 39, 255, 0.45) 0%,
-      rgba(124, 58, 237, 0.25) 45%,
-      rgba(82, 39, 255, 0.08) 80%,
+      rgba(0, 0, 255, 0.45) 0%,
+      rgba(0, 0, 255, 0.25) 45%,
+      rgba(0, 0, 255, 0.08) 80%,
       transparent 100%
     );
 
@@ -105,14 +105,14 @@
   top: -250px;
   left: -180px;
 
-  background: rgba(82, 39, 255, .24);
+  background: rgba(0, 0, 255, .24);
 }
 
 .signup-orb-two {
   right: -250px;
   bottom: -250px;
 
-  background: rgba(255, 159, 252, .13);
+  background: rgba(98, 130, 255, .13);
   animation-delay: -6s;
 }
 
@@ -146,7 +146,7 @@
   align-items: center;
   gap: 9px;
 
-  color: #aaa3b8;
+  color: #aaabb1;
 
   font-size: 10px;
   font-weight: 700;
@@ -166,7 +166,7 @@
   align-items: center;
   gap: 8px;
 
-  color: #aaa3b8;
+  color: #aaabb1;
 
   font-size: 9px;
   font-weight: 700;
@@ -175,7 +175,7 @@
 }
 
 .signup-security svg {
-  color: #b99aff;
+  color: #6282ff;
 }
 
 /* CARD */
@@ -189,14 +189,14 @@
 
   background:
     linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.015)),
-    #100d19;
+    #0d0e19;
 
-  border: 1px solid rgba(180, 150, 255, .16);
+  border: 1px solid rgba(98, 130, 255, .16);
   border-radius: 24px;
 
   box-shadow:
     0 35px 100px rgba(0,0,0,.5),
-    0 0 60px rgba(82,39,255,.07),
+    0 0 60px rgba(0,0,255,.07),
     inset 0 1px 0 rgba(255,255,255,.045);
 
   backdrop-filter: blur(22px);
@@ -218,8 +218,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    #8b5cf6,
-    #ff9ffc,
+    #263aff,
+    #6282ff,
     transparent
   );
 
@@ -251,7 +251,7 @@
 
   margin-bottom: 20px;
 
-  color: #b49aff;
+  color: #6282ff;
 
   font-size: 9px;
   font-weight: 800;
@@ -262,7 +262,7 @@
   width: 24px;
   height: 1px;
 
-  background: linear-gradient(90deg, #5227ff, #ff9ffc);
+  background: linear-gradient(90deg, #0000ff, #6282ff);
 }
 
 .signup-heading h1 {
@@ -277,7 +277,7 @@
 }
 
 .signup-heading h1 em {
-  background: linear-gradient(100deg, #b99aff 10%, #ff9ffc 90%);
+  background: linear-gradient(100deg, #6282ff 10%, #6282ff 90%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -288,7 +288,7 @@
 .signup-heading p {
   margin: 20px 0 0;
 
-  color: #a49bb5;
+  color: #a4a6ac;
 
   font-size: 13px;
   line-height: 1.8;
@@ -313,7 +313,7 @@
   border-radius: 12px;
 
   background: #ffffff;
-  color: #17131e;
+  color: #13141e;
 
   font-family: inherit;
   font-size: 15px;
@@ -341,7 +341,7 @@
   height: 17px;
 
   flex-shrink: 0;
-  color: #77717f;
+  color: #76777a;
 
   transition: transform .3s ease;
 }
@@ -353,13 +353,13 @@
 }
 
 .signup-google-button:hover:not(:disabled) {
-  background: #f3edff;
+  background: #f3f4f9;
 
-  border-color: #b99aff;
+  border-color: #6282ff;
 
   transform: translateY(-3px);
 
-  box-shadow: 0 12px 30px rgba(82,39,255,.22);
+  box-shadow: 0 12px 30px rgba(0,0,255,.22);
 }
 
 .signup-google-button:hover:not(:disabled) .signup-google-arrow {
@@ -383,8 +383,8 @@
 
   flex-shrink: 0;
 
-  border: 2px solid rgba(124,58,237,.2);
-  border-top-color: #7c3aed;
+  border: 2px solid rgba(0,0,255,.2);
+  border-top-color: #0000ff;
 
   border-radius: 50%;
 
@@ -442,7 +442,7 @@
 
   margin-top: 30px;
 
-  color: #958ba6;
+  color: #94969d;
   font-size: 15px;
 }
 
@@ -451,7 +451,7 @@
   align-items: center;
   gap: 4px;
 
-  color: #d1baff;
+  color: #d9dded;
   font-weight: 800;
   text-decoration: none;
 
@@ -459,7 +459,7 @@
 }
 
 .signup-switch a:hover {
-  color: #ff9ffc;
+  color: #6282ff;
 }
 
 /* LEGAL */
@@ -469,7 +469,7 @@
 
   margin: 22px auto 0;
 
-  color: #71697e;
+  color: #707177;
 
   font-size: 9px;
   line-height: 1.9;
@@ -477,7 +477,7 @@
 }
 
 .signup-legal span {
-  color: #b49aff;
+  color: #6282ff;
   font-weight: 700;
 }
 
@@ -495,7 +495,7 @@
   justify-content: center;
   gap: 11px;
 
-  color: #71697e;
+  color: #707177;
 
   font-size: 8px;
   font-weight: 800;
@@ -507,8 +507,8 @@
   height: 4px;
 
   border-radius: 50%;
-  background: #a47bff;
-  box-shadow: 0 0 8px rgba(164,123,255,.8);
+  background: #6282ff;
+  box-shadow: 0 0 8px rgba(98,130,255,.8);
 }
 
 /* OPTIONAL FORM STYLES */
@@ -528,7 +528,7 @@
   display: block;
   margin-bottom: 8px;
 
-  color: #aaa0bc;
+  color: #aaacb2;
 
   font-size: 9px;
   font-weight: 800;
@@ -556,19 +556,19 @@
 }
 
 .signup-field input::placeholder {
-  color: #71697e;
+  color: #707177;
 }
 
 .signup-field input:focus {
-  border-color: #9569ff;
-  background: rgba(124,58,237,.07);
+  border-color: #6282ff;
+  background: rgba(0,0,255,.07);
 
-  box-shadow: 0 0 0 3px rgba(124,58,237,.12);
+  box-shadow: 0 0 0 3px rgba(0,0,255,.12);
 }
 
 .signup-field input:read-only {
   background: rgba(255,255,255,.025);
-  color: #958ba6;
+  color: #94969d;
   cursor: not-allowed;
 }
 
@@ -603,7 +603,7 @@
   border-radius: 8px;
 
   background: transparent;
-  color: #a49bb5;
+  color: #a4a6ac;
 
   cursor: pointer;
 }
@@ -620,7 +620,7 @@
 
   margin-top: -8px;
 
-  color: #8e849f;
+  color: #8d8f96;
   font-size: 10px;
   font-weight: 600;
 }
@@ -630,7 +630,7 @@
   height: 6px;
 
   border-radius: 50%;
-  background: #8e849f;
+  background: #8d8f96;
 }
 
 .password-status.valid {
@@ -651,10 +651,10 @@
 
   padding: 7px 7px 7px 19px;
 
-  border: 1px solid rgba(180,150,255,.2);
+  border: 1px solid rgba(98,130,255,.2);
   border-radius: 13px;
 
-  background: linear-gradient(110deg, #5227ff, #7c3aed);
+  background: linear-gradient(110deg, #0000ff, #0000ff);
   color: #ffffff;
 
   font-family: inherit;
@@ -667,9 +667,9 @@
 }
 
 .signup-button:hover:not(:disabled) {
-  background: linear-gradient(110deg, #704cff, #a04cff);
+  background: linear-gradient(110deg, #263aff, #263aff);
   transform: translateY(-2px);
-  box-shadow: 0 13px 30px rgba(82,39,255,.25);
+  box-shadow: 0 13px 30px rgba(0,0,255,.25);
 }
 
 .signup-button:disabled {
@@ -740,7 +740,7 @@
   border-radius: 10px;
 
   background: transparent;
-  color: #aaa0bc;
+  color: #aaacb2;
 
   font-family: inherit;
   font-size: 11px;
@@ -768,7 +768,7 @@
 }
 
 .signup-auth-loading p {
-  color: #a49bb5;
+  color: #a4a6ac;
   font-size: 12px;
 }
 
@@ -917,7 +917,7 @@
 .signup-back:focus-visible,
 .signup-switch a:focus-visible,
 .signup-button:focus-visible {
-  outline: 2px solid #b99aff;
+  outline: 2px solid #6282ff;
   outline-offset: 4px;
 }
 
@@ -939,15 +939,15 @@
 .signup-google-button {
   background: linear-gradient(
     110deg,
-    #5227ff 0%,
-    #7c3aed 50%,
-    #ff9ffc 100%
+    #0000ff 0%,
+    #0000ff 50%,
+    #6282ff 100%
   );
 
-  border: 1px solid rgba(255, 159, 252, 0.4);
+  border: 1px solid rgba(98, 130, 255, 0.4);
   color: #ffffff;
 
-  box-shadow: 0 8px 25px rgba(82, 39, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 255, 0.2);
 }
 
 .signup-google-arrow {
@@ -957,37 +957,37 @@
 .signup-google-button:hover:not(:disabled) {
   background: linear-gradient(
     110deg,
-    #704cff 0%,
-    #9252ed 50%,
-    #ffb0ff 100%
+    #263aff 0%,
+    #263aff 50%,
+    #0000ff 100%
   );
 
-  border-color: #ff9ffc;
+  border-color: #6282ff;
 
-  box-shadow: 0 12px 35px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 12px 35px rgba(0, 0, 255, 0.35);
   transform: translateY(-3px);
 }
 
 .signup-switch a {
-  background: linear-gradient(100deg, #b99aff, #ff9ffc);
+  background: linear-gradient(100deg, #6282ff, #6282ff);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .signup-security svg {
-  color: #d1a2ff;
+  color: #6282ff;
 }
 
 .signup-eyebrow {
-  background: linear-gradient(100deg, #b99aff, #ff9ffc);
+  background: linear-gradient(100deg, #6282ff, #6282ff);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
 }
 
 .signup-google-button:focus-visible {
-  outline: 2px solid #ff9ffc;
+  outline: 2px solid #6282ff;
   outline-offset: 4px;
 }
 
@@ -1011,7 +1011,7 @@
 
 /* Heading gradient */
 .signup-heading h1 span {
-  background: linear-gradient(100deg, #b99aff 10%, #ff9ffc 90%);
+  background: linear-gradient(100deg, #6282ff 10%, #6282ff 90%);
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -1030,14 +1030,14 @@
 
   padding: 12px 18px;
 
-  border: 1px solid rgba(255, 159, 252, 0.4);
+  border: 1px solid rgba(98, 130, 255, 0.4);
   border-radius: 12px;
 
   background: linear-gradient(
     110deg,
-    #5227ff 0%,
-    #7c3aed 50%,
-    #ff9ffc 100%
+    #0000ff 0%,
+    #0000ff 50%,
+    #6282ff 100%
   );
 
   color: #ffffff;
@@ -1047,7 +1047,7 @@
 
   cursor: pointer;
 
-  box-shadow: 0 8px 25px rgba(82, 39, 255, 0.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 255, 0.2);
 
   transition:
     transform .3s ease,
@@ -1057,7 +1057,7 @@
 
 .signup-google-btn:hover:not(:disabled) {
   transform: translateY(-3px);
-  box-shadow: 0 12px 35px rgba(124, 58, 237, 0.35);
+  box-shadow: 0 12px 35px rgba(0, 0, 255, 0.35);
 }
 
 .signup-google-btn:active:not(:disabled) {
@@ -1098,6 +1098,29 @@
 
 /* Accessibility */
 .signup-google-btn:focus-visible {
-  outline: 2px solid #ff9ffc;
+  outline: 2px solid #6282ff;
   outline-offset: 4px;
+}
+
+/* Polish: the navbar already shows the brand, and the icon should line
+   up with the left-aligned heading. */
+.signup-brand {
+  display: none !important;
+}
+
+.signup-topbar {
+  justify-content: flex-start;
+}
+
+.signup-card-icon {
+  justify-content: flex-start !important;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(98, 130, 255, 0.2);
+  background: rgba(0, 0, 255, 0.12);
+  color: #d9dded;
+  display: grid !important;
+  place-items: center;
 }

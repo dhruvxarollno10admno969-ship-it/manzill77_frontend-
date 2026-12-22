@@ -1,26 +1,19 @@
-
 // src/pages/Booking/Booking.jsx
 
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Clock3, Map as MapIcon, Route as RouteIcon } from "lucide-react";
 import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
 
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  serverTimestamp,
-} from "firebase/firestore";
-
-import { getAuth } from "firebase/auth";
-import { db } from "../../firebase";
+import { useAuth } from "../../context/AuthContext";
+import { apiRequest } from "../../lib/api";
+import { formatDistance, formatDuration, newRequestId } from "../../lib/format";
 
 import "./Booking.css";
 
-import BookingHeader from "./components/BookingHeader";
-import BookingTitle from "./components/BookingTitle";
+import BookingSteps from "./components/BookingSteps";
+import TripTypeToggle from "./components/TripTypeToggle";
 import LocationFields from "./components/LocationFields";
-import RouteResults from "./components/RouteResults";
+import MobileBookingBar from "./components/MobileBookingBar";
 import VehicleSelector from "./components/VehicleSelector";
 import DateTimeSection from "./components/DateTimeSection";
 import PassengerControl from "./components/PassengerControl";
@@ -34,27 +27,30 @@ import { useBookingConfirmation } from "./hooks/useBookingConfirmation";
 import { validateBooking } from "./utils/bookingValidation";
 import { sendBookingEmail } from "./utils/sendBookingEmail";
 
-const auth = getAuth();
+// Leaflet is only needed once a route exists.
+const RouteMap = lazy(() => import("./components/RouteMap"));
+
+// Quick booking says "Round Trip"; the booking form calls it "Road Trip".
+const normalizeTripType = (value) =>
+  value === "Round Trip" || value === "Road Trip" ? "Road Trip" : "One Way";
 
 export default function Booking() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const location = useLocation();
+  const { user } = useAuth();
 
   // ---------- Location state ----------
 
   const [pickup, setPickup] = useState(
     location.state?.pickup || searchParams.get("pickup") || ""
   );
-
   const [destination, setDestination] = useState(
     location.state?.destination || searchParams.get("destination") || ""
   );
-
   const [pickupLocation, setPickupLocation] = useState(
     location.state?.pickupLocation || null
   );
-
   const [destinationLocation, setDestinationLocation] = useState(
     location.state?.destinationLocation || null
   );
@@ -62,21 +58,21 @@ export default function Booking() {
   // ---------- Basic form state ----------
 
   const [tripType, setTripType] = useState(
-    location.state?.tripType || "One Way"
+    normalizeTripType(location.state?.tripType || searchParams.get("trip"))
   );
-
   const [returnTime, setReturnTime] = useState("");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
-  const [passengers, setPassengers] = useState(1);
+  const [passengerCount, setPassengerCount] = useState(1);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  // Support both existing and new toggle labels.
-  const isRoadTrip =
-    tripType === "Road Trip" || tripType === "Round Trip";
+  // Same key for retries of one submission, so a double click or a flaky
+  // network can't create two bookings.
+  const requestIdRef = useRef(newRequestId());
+
+  const isRoadTrip = tripType === "Road Trip";
 
   // ---------- Vehicles ----------
 
@@ -87,11 +83,16 @@ export default function Booking() {
     vehiclesLoading,
     vehiclesError,
     handleVehicleChange,
-  } = useVehicles();
+  } = useVehicles(location.state?.vehicleId || searchParams.get("vehicle"));
+
+  // Clamp to the selected car's capacity without an extra render.
+  const maxPassengers = selectedVehicle?.maxPassengers ?? 1;
+  const passengers = Math.min(Math.max(1, passengerCount), maxPassengers);
 
   // ---------- Route calculation ----------
 
   const {
+    route,
     oneWayDistance,
     oneWayDuration,
     returnDistance,
@@ -100,7 +101,7 @@ export default function Booking() {
     error: routeError,
     setError: setRouteError,
     clearRoute,
-    calculate: calculateRoute,
+    calculate,
   } = useRouteCalculation(isRoadTrip);
 
   const distance =
@@ -121,7 +122,7 @@ export default function Booking() {
           : oneWayDuration + returnDuration
         : oneWayDuration;
 
-  // ---------- Fare calculation ----------
+  // ---------- Fare estimate (the server recalculates on submit) ----------
 
   const selectedPricePerKm = selectedVehicle
     ? isRoadTrip
@@ -131,55 +132,56 @@ export default function Booking() {
 
   let fare = null;
 
-  if (
-    distance !== null &&
-    selectedVehicle &&
-    selectedPricePerKm !== null
-  ) {
-    if (isRoadTrip) {
-      // Road Trip: per-km fare only.
-      fare = Math.ceil(distance * selectedPricePerKm);
-    } else {
-      // One Way: base fare + per-km fare.
-      fare = Math.ceil(
-        selectedVehicle.baseFare + distance * selectedPricePerKm
-      );
-    }
+  if (distance !== null && selectedVehicle && selectedPricePerKm !== null) {
+    // Same rounding as the server: distance to 0.1 km, fare rounded up.
+    const km = Math.round(distance * 10) / 10;
+    fare = isRoadTrip
+      ? Math.ceil(km * selectedPricePerKm)
+      : Math.ceil(selectedVehicle.baseFare + km * selectedPricePerKm);
   }
 
   // ---------- Confirmation popup ----------
 
-  const {
-    showRideBookedPopup,
-    closeRideBookedPopup,
-  } = useBookingConfirmation();
+  const { showRideBookedPopup, closeRideBookedPopup } = useBookingConfirmation();
 
-  // ---------- Passenger limit ----------
+  // ---------- Auto-calculate the route ----------
 
+  // When both places come from suggestions (or from Quick Booking), calculate
+  // straight away so the customer doesn't have to press the button.
+  const runCalculation = (
+    nextPickupLocation = pickupLocation,
+    nextDestinationLocation = destinationLocation
+  ) => calculate(pickup, destination, nextPickupLocation, nextDestinationLocation);
+
+  const autoCalculatedRef = useRef(false);
   useEffect(() => {
-    if (!selectedVehicle) {
-      setPassengers(1);
-      return;
+    if (autoCalculatedRef.current) return;
+    if (pickup.trim() && destination.trim() && (pickupLocation || destinationLocation)) {
+      autoCalculatedRef.current = true;
+      calculate(pickup, destination, pickupLocation, destinationLocation);
     }
+    // Run once on arrival from Quick Booking.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    setPassengers((current) =>
-      Math.min(
-        Math.max(1, current),
-        selectedVehicle.maxPassengers
-      )
-    );
-  }, [vehicleId, selectedVehicle?.maxPassengers]);
+  // Trip type changes need the return leg (or no longer need it).
+  const lastTripTypeRef = useRef(tripType);
+  useEffect(() => {
+    if (lastTripTypeRef.current === tripType) return;
+    lastTripTypeRef.current = tripType;
+    if (pickup.trim() && destination.trim()) {
+      calculate(pickup, destination, pickupLocation, destinationLocation);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [calculate]);
 
-  // ---------- Clear route and messages ----------
+  // ---------- Handlers ----------
 
   const resetRouteAndMessages = () => {
     clearRoute();
     setRouteError("");
     setError("");
-    setSuccess("");
   };
-
-  // ---------- Location handlers ----------
 
   const handlePickupChange = (value) => {
     setPickup(value);
@@ -196,54 +198,59 @@ export default function Booking() {
   const handlePickupSelect = (selectedLocation) => {
     setPickupLocation(selectedLocation);
     setError("");
-    setSuccess("");
+    if (selectedLocation && destination.trim()) {
+      calculate(selectedLocation.address || pickup, destination, selectedLocation, destinationLocation);
+    }
   };
 
   const handleDestinationSelect = (selectedLocation) => {
     setDestinationLocation(selectedLocation);
     setError("");
-    setSuccess("");
+    if (selectedLocation && pickup.trim()) {
+      calculate(pickup, selectedLocation.address || destination, pickupLocation, selectedLocation);
+    }
   };
 
-  // ---------- Trip type handler ----------
+  const handleSwap = () => {
+    const nextPickup = destination;
+    const nextDestination = pickup;
+    const nextPickupLocation = destinationLocation;
+    const nextDestinationLocation = pickupLocation;
+
+    setPickup(nextPickup);
+    setDestination(nextDestination);
+    setPickupLocation(nextPickupLocation);
+    setDestinationLocation(nextDestinationLocation);
+    resetRouteAndMessages();
+
+    if (nextPickup.trim() && nextDestination.trim()) {
+      calculate(nextPickup, nextDestination, nextPickupLocation, nextDestinationLocation);
+    }
+  };
 
   const handleTripTypeChange = (next) => {
     if (next === tripType) return;
-
     setTripType(next);
     setReturnTime("");
     resetRouteAndMessages();
   };
 
-  // ---------- Vehicle handler ----------
-
   const handleVehicleSelect = (id) => {
     handleVehicleChange(id);
     setError("");
-    setSuccess("");
   };
 
-  // ---------- Passenger handlers ----------
-
-  const decreasePassengers = () => {
-    setPassengers((current) => Math.max(1, current - 1));
-  };
-
-  const increasePassengers = () => {
-    if (!selectedVehicle) return;
-
-    setPassengers((current) =>
-      Math.min(selectedVehicle.maxPassengers, current + 1)
-    );
-  };
+  const decreasePassengers = () => setPassengerCount(Math.max(1, passengers - 1));
+  const increasePassengers = () =>
+    setPassengerCount(Math.min(maxPassengers, passengers + 1));
 
   // ---------- Submit booking ----------
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (loading) return;
 
     setError("");
-    setSuccess("");
 
     const validationError = validateBooking({
       pickup,
@@ -264,164 +271,64 @@ export default function Booking() {
       return;
     }
 
-    const user = auth.currentUser;
-
     if (!user) {
-      setError("Please log in before creating a booking.");
+      navigate("/login", { state: { from: "/booking" } });
       return;
     }
 
     setLoading(true);
 
     try {
-      // ----- Load customer profile -----
+      const { booking } = await apiRequest("/api/bookings", {
+        method: "POST",
+        headers: { "Idempotency-Key": requestIdRef.current },
+        body: {
+          tripType,
+          pickup: pickup.trim(),
+          destination: destination.trim(),
+          pickupLocation: {
+            ...route.from,
+            placeId: pickupLocation?.placeId || "",
+          },
+          destinationLocation: {
+            ...route.to,
+            placeId: destinationLocation?.placeId || "",
+          },
+          vehicleId: selectedVehicle.id,
+          date,
+          time,
+          returnTime: isRoadTrip ? returnTime : "",
+          passengers,
+        },
+      });
 
-      const customerRef = doc(db, "customers", user.uid);
-      const customerSnap = await getDoc(customerRef);
-
-      if (!customerSnap.exists()) {
-        navigate("/complete-profile", {
-          state: { from: "/booking" },
-        });
-        return;
-      }
-
-      const customerData = customerSnap.data();
-
-      const requiredFields = [
-        "name",
-        "phone",
-        "address",
-        "city",
-        "state",
-        "country",
-      ];
-
-      const missingFields = requiredFields.filter(
-        (field) =>
-          !customerData[field] ||
-          String(customerData[field]).trim() === ""
-      );
-
-      if (missingFields.length > 0) {
-        navigate("/complete-profile", {
-          state: { from: "/booking" },
-        });
-        return;
-      }
-
-      // ----- Build booking data -----
-
-      const bookingData = {
-        uid: user.uid,
-
-        customer: String(customerData.name).trim(),
-        email: user.email || "",
-        phone: String(customerData.phone).trim(),
-
+      // Admin email notification (fire-and-forget).
+      sendBookingEmail(booking.id, {
+        ...booking,
         tripType,
-
+        customer: user.displayName || "",
+        email: user.email || "",
+        phone: "",
         pickup: pickup.trim(),
         destination: destination.trim(),
+        returnTime,
+        passengers,
+      });
 
-        // Google Maps selected location details.
-        pickupLocation: pickupLocation
-          ? {
-              lat: Number(pickupLocation.lat),
-              lng: Number(pickupLocation.lng),
-              placeId: pickupLocation.placeId || "",
-            }
-          : null,
+      requestIdRef.current = newRequestId();
 
-        destinationLocation: destinationLocation
-          ? {
-              lat: Number(destinationLocation.lat),
-              lng: Number(destinationLocation.lng),
-              placeId: destinationLocation.placeId || "",
-            }
-          : null,
-
-        returnPickup: isRoadTrip ? pickup.trim() : "",
-
-        date,
-        time,
-        returnTime: isRoadTrip ? returnTime : "",
-
-        vehicle: selectedVehicle.name,
-        vehicleId: selectedVehicle.id,
-
-        passengers: Number(passengers),
-
-        oneWayDistance: Number(oneWayDistance.toFixed(1)),
-
-        returnDistance: isRoadTrip
-          ? Number(returnDistance.toFixed(1))
-          : 0,
-
-        distance: Number(distance.toFixed(1)),
-
-        oneWayDuration: Number(oneWayDuration),
-
-        returnDuration: isRoadTrip
-          ? Number(returnDuration)
-          : 0,
-
-        duration: Number(duration),
-
-        fare: Number(fare),
-
-        baseFare: isRoadTrip
-          ? 0
-          : Number(selectedVehicle.baseFare),
-
-        toll: 0,
-
-        pricePerKm: Number(selectedPricePerKm),
-
-        oneWayPricePerKm: Number(
-          selectedVehicle.oneWayPricePerKm
-        ),
-
-        roadTripPricePerKm: Number(
-          selectedVehicle.roadTripPricePerKm
-        ),
-
-        status: "Pending",
-        notificationShown: false,
-
-        bookedAt: new Date().toISOString(),
-        createdAt: serverTimestamp(),
-      };
-
-      // ----- Save booking to Firestore -----
-
-      const bookingRef = await addDoc(
-        collection(db, "bookings"),
-        bookingData
-      );
-
-      console.log("Booking created:", bookingRef.id);
-
-      // ----- Send booking email -----
-
-      await sendBookingEmail(bookingRef.id, bookingData);
-
-      // ----- Success -----
-
-      setSuccess("Booking request submitted successfully!");
-
-      alert("Booking request submitted successfully!");
-
-      navigate("/");
+      navigate("/my-rides", {
+        replace: true,
+        state: { justBooked: booking },
+      });
     } catch (err) {
-      console.error("Booking creation error:", err);
+      if (err.code === "PROFILE_INCOMPLETE") {
+        navigate("/complete-profile", { state: { from: "/booking" } });
+        return;
+      }
 
-      setError(
-        err?.code === "permission-denied"
-          ? "Firebase permission denied. Check your Firestore security rules."
-          : err?.message ||
-              "Unable to create booking. Please try again."
-      );
+      console.error("Booking creation error:", err);
+      setError(err.message || "Unable to create booking. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -429,73 +336,102 @@ export default function Booking() {
 
   // ---------- Render ----------
 
+  const stepsDone = [
+    distance !== null,
+    Boolean(selectedVehicle),
+    Boolean(date && time && (!isRoadTrip || returnTime)),
+  ];
+
+  const submitDisabled = vehiclesLoading || !selectedVehicle || vehicles.length === 0;
+
   return (
-    <main className="booking-page">
+    <div className="bk-page">
+      <RideBookedPopup open={showRideBookedPopup} onClose={closeRideBookedPopup} />
 
-      <RideBookedPopup
-        open={showRideBookedPopup}
-        onClose={closeRideBookedPopup}
-      />
+      <div className="bk-container">
+        <header className="bk-header">
+          <div>
+            <span className="bk-eyebrow">Book a ride</span>
+            <h1>Plan your trip</h1>
+            <p>Pick your route, choose a car and see the exact fare before you book.</p>
+          </div>
+          <BookingSteps done={stepsDone} />
+        </header>
 
-      <BookingHeader />
-
-      <section className="booking-container">
-
-        <BookingTitle />
-
-        <form
-          className="booking-layout"
-          onSubmit={handleSubmit}
-        >
-
-          <div className="booking-form">
-
-            {/* JOURNEY */}
-
-            <div className="booking-block">
-
-              <div className="booking-block-header">
-                <span>01</span>
-                <h2>Journey</h2>
+        <form className="bk-layout" onSubmit={handleSubmit} noValidate>
+          <div className="bk-main">
+            {/* 1. ROUTE */}
+            <section className="bk-card" aria-labelledby="bk-route-title">
+              <div className="bk-card-head">
+                <span className="bk-card-num">1</span>
+                <h2 id="bk-route-title">Where to?</h2>
+                <TripTypeToggle tripType={tripType} onChange={handleTripTypeChange} />
               </div>
 
               <LocationFields
-                tripType={tripType}
-                onTripTypeChange={handleTripTypeChange}
                 pickup={pickup}
                 destination={destination}
                 onPickupChange={handlePickupChange}
                 onDestinationChange={handleDestinationChange}
                 onPickupSelect={handlePickupSelect}
                 onDestinationSelect={handleDestinationSelect}
+                onSwap={handleSwap}
                 isRoadTrip={isRoadTrip}
+                hasRoute={Boolean(route)}
                 loading={routeLoading}
-                onCalculateRoute={() =>
-                  calculateRoute(pickup, destination)
-                }
-                error={routeError || error}
-                success={success}
+                onCalculateRoute={() => runCalculation()}
               />
 
-            </div>
+              {routeError && <p className="bk-alert is-error">{routeError}</p>}
 
-            {/* ROUTE RESULTS */}
+              {routeLoading && route === null && pickup.trim() && destination.trim() && (
+                <div className="bk-map-wrap is-loading" aria-hidden="true" />
+              )}
 
-            <RouteResults
-              distance={distance}
-              duration={duration}
-              isRoadTrip={isRoadTrip}
-              oneWayDistance={oneWayDistance}
-              returnDistance={returnDistance}
-            />
+              {route && (
+                <>
+                  <div className="bk-route-stats">
+                    <div>
+                      <RouteIcon size={16} />
+                      <span>
+                        <small>{isRoadTrip ? "Total distance" : "Distance"}</small>
+                        <strong>{formatDistance(distance)}</strong>
+                      </span>
+                    </div>
+                    <div>
+                      <Clock3 size={16} />
+                      <span>
+                        <small>{isRoadTrip ? "Total drive time" : "Drive time"}</small>
+                        <strong>{formatDuration(duration)}</strong>
+                      </span>
+                    </div>
+                    {isRoadTrip && (
+                      <div>
+                        <MapIcon size={16} />
+                        <span>
+                          <small>Out · Back</small>
+                          <strong>
+                            {formatDistance(oneWayDistance)} · {formatDistance(returnDistance)}
+                          </strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
 
-            {/* VEHICLES */}
+                  <div className="bk-map-wrap">
+                    <Suspense fallback={<div className="bk-map is-loading" />}>
+                      <RouteMap from={route.from} to={route.to} path={route.path} />
+                    </Suspense>
+                  </div>
+                </>
+              )}
+            </section>
 
-            <div className="booking-block">
-
-              <div className="booking-block-header">
-                <span>02</span>
-                <h2>Choose your ride</h2>
+            {/* 2. RIDE */}
+            <section className="bk-card" aria-labelledby="bk-ride-title">
+              <div className="bk-card-head">
+                <span className="bk-card-num">2</span>
+                <h2 id="bk-ride-title">Choose your ride</h2>
               </div>
 
               <VehicleSelector
@@ -505,17 +441,16 @@ export default function Booking() {
                 loading={vehiclesLoading}
                 error={vehiclesError}
                 isRoadTrip={isRoadTrip}
+                distance={distance}
+                passengers={passengerCount}
               />
+            </section>
 
-            </div>
-
-            {/* DATE AND TIME */}
-
-            <div className="booking-block">
-
-              <div className="booking-block-header">
-                <span>03</span>
-                <h2>Date &amp; Time</h2>
+            {/* 3. SCHEDULE */}
+            <section className="bk-card" aria-labelledby="bk-when-title">
+              <div className="bk-card-head">
+                <span className="bk-card-num">3</span>
+                <h2 id="bk-when-title">When and who</h2>
               </div>
 
               <DateTimeSection
@@ -526,67 +461,53 @@ export default function Booking() {
                 onDateChange={(e) => {
                   setDate(e.target.value);
                   setError("");
-                  setSuccess("");
                 }}
                 onTimeChange={(e) => {
                   setTime(e.target.value);
                   setError("");
-                  setSuccess("");
                 }}
                 onReturnTimeChange={(e) => {
                   setReturnTime(e.target.value);
                   setError("");
-                  setSuccess("");
                 }}
               />
 
-            </div>
-
-            {/* PASSENGERS */}
-
-            <div className="booking-block">
-
-              <div className="booking-block-header">
-                <span>04</span>
-                <h2>Passengers</h2>
-              </div>
-
               <PassengerControl
                 passengers={passengers}
-                maxPassengers={selectedVehicle?.maxPassengers ?? 1}
+                maxPassengers={maxPassengers}
                 onDecrease={decreasePassengers}
                 onIncrease={increasePassengers}
                 disabled={!selectedVehicle}
               />
-
-            </div>
-
+            </section>
           </div>
-
-          {/* BOOKING SUMMARY */}
 
           <BookingSummary
             pickup={pickup}
             destination={destination}
             isRoadTrip={isRoadTrip}
-            tripType={tripType}
             selectedVehicle={selectedVehicle}
             passengers={passengers}
             distance={distance}
             duration={duration}
+            date={date}
+            time={time}
             returnTime={returnTime}
             fare={fare}
             selectedPricePerKm={selectedPricePerKm}
             loading={loading}
-            vehiclesLoading={vehiclesLoading}
-            vehiclesCount={vehicles.length}
-            onSubmit={handleSubmit}
+            disabled={submitDisabled}
+            error={error}
           />
 
+          <MobileBookingBar
+            fare={fare}
+            loading={loading}
+            disabled={submitDisabled}
+            error={error}
+          />
         </form>
-
-      </section>
-
-    </main>
+      </div>
+    </div>
   );
 }

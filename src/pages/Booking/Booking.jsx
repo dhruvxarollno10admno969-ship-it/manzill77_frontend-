@@ -326,6 +326,15 @@ export default function Booking() {
         navigate("/complete-profile", { state: { from: "/booking" } });
         return;
       }
+      navigate("/booking/fleet", {
+  state: {
+    pickup,
+    destination,
+    pickupLocation,
+    destinationLocation,
+    tripType,
+  },
+});
 
       console.error("Booking creation error:", err);
       setError(err.message || "Unable to create booking. Please try again.");

@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from "react";
 import { Routes, Route, Outlet } from "react-router-dom";
 
@@ -8,19 +9,22 @@ import AdminPrivateRoute from "./admin/AdminPrivateRoute";
 import PageLoader from "./components/common/PageLoader";
 import ScrollToTop from "./components/common/ScrollToTop";
 
-// Home is the landing page, so it ships in the main bundle. Everything else
-// is split out and loaded on demand; the admin panel is never downloaded by
-// regular customers.
-// Service, Fleet and Contact are sections of Home, so they're already loaded.
 import Home from "./pages/Home";
 import Service from "./components/pages/Service";
 import Fleet from "./pages/Fleet";
 import Contact from "./pages/Contact";
 
 const Booking = lazy(() => import("./pages/Booking/Booking"));
+
+const FleetSelection = lazy(
+  () => import("./pages/Booking/FleetSelection")
+);
+
 const Login = lazy(() => import("./pages/Authentication/Login"));
 const Signup = lazy(() => import("./pages/Authentication/Signup"));
-const CompleteProfile = lazy(() => import("./pages/Authentication/CompleteProfile"));
+const CompleteProfile = lazy(
+  () => import("./pages/Authentication/CompleteProfile")
+);
 const Profile = lazy(() => import("./pages/profile"));
 const Setting = lazy(() => import("./pages/Setting"));
 const MyRides = lazy(() => import("./components/pages/MyRides"));
@@ -40,11 +44,13 @@ function CustomerLayout() {
   return (
     <>
       <Navbar />
+
       <main id="main-content">
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>
       </main>
+
       <Footer />
     </>
   );
@@ -64,9 +70,10 @@ function App() {
   return (
     <>
       <ScrollToTop />
+
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          {/* Customer website */}
+          {/* CUSTOMER WEBSITE */}
           <Route element={<CustomerLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
@@ -75,30 +82,75 @@ function App() {
             <Route path="/fleet" element={<Fleet />} />
             <Route path="/contact" element={<Contact />} />
 
+            {/* PROTECTED CUSTOMER ROUTES */}
             <Route element={<PrivateRoute />}>
-              <Route path="/complete-profile" element={<CompleteProfile />} />
-              <Route path="/booking" element={<Booking />} />
+              <Route
+                path="/complete-profile"
+                element={<CompleteProfile />}
+              />
+
+              {/* STAGE 2 - FLEET SELECTION */}
+              <Route
+                path="/booking/fleet"
+                element={<FleetSelection />}
+              />
+
+              {/* STAGE 3 - DETAILED BOOKING */}
+              <Route
+                path="/booking"
+                element={<Booking />}
+              />
+
               <Route path="/my-rides" element={<MyRides />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/settings" element={<Setting />} />
             </Route>
           </Route>
 
-          {/* Admin panel */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+          {/* ADMIN LOGIN */}
+          <Route
+            path="/admin/login"
+            element={<AdminLogin />}
+          />
 
+          {/* PROTECTED ADMIN ROUTES */}
           <Route element={<AdminPrivateRoute />}>
             <Route element={<AdminShell />}>
               <Route path="/admin" element={<Dashboard />} />
-              <Route path="/admin/bookings" element={<AdminBooking />} />
-              <Route path="/admin/customers" element={<AdminCustomers />} />
-              <Route path="/admin/drivers" element={<AdminDrivers />} />
-              <Route path="/admin/vehicles" element={<AdminVehicles />} />
-              <Route path="/admin/pricing" element={<AdminPricing />} />
-              <Route path="/admin/contact-enquiries" element={<AdminFeedback />} />
+
+              <Route
+                path="/admin/bookings"
+                element={<AdminBooking />}
+              />
+
+              <Route
+                path="/admin/customers"
+                element={<AdminCustomers />}
+              />
+
+              <Route
+                path="/admin/drivers"
+                element={<AdminDrivers />}
+              />
+
+              <Route
+                path="/admin/vehicles"
+                element={<AdminVehicles />}
+              />
+
+              <Route
+                path="/admin/pricing"
+                element={<AdminPricing />}
+              />
+
+              <Route
+                path="/admin/contact-enquiries"
+                element={<AdminFeedback />}
+              />
             </Route>
           </Route>
 
+          {/* 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

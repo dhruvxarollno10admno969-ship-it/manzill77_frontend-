@@ -35,27 +35,42 @@ export default function RouteMap({ from, to, path }) {
       zoomControl={false}
     >
       <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        subdomains="abcd"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
       {path?.length > 1 && (
         <>
-          <Polyline positions={path} pathOptions={{ color: "#0000ff", weight: 9, opacity: 0.25 }} />
-          <Polyline positions={path} pathOptions={{ color: "#6282ff", weight: 4, opacity: 0.95 }} />
+          <Polyline
+            positions={path}
+            pathOptions={{ color: "#0000ff", weight: 9, opacity: 0.25 }}
+          />
+          <Polyline
+            positions={path}
+            pathOptions={{ color: "#6282ff", weight: 4, opacity: 0.95 }}
+          />
         </>
       )}
 
       <CircleMarker
         center={fromPoint}
         radius={8}
-        pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#0000ff", fillOpacity: 1 }}
+        pathOptions={{
+          color: "#ffffff",
+          weight: 3,
+          fillColor: "#0000ff",
+          fillOpacity: 1,
+        }}
       />
       <CircleMarker
         center={toPoint}
         radius={8}
-        pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#6282ff", fillOpacity: 1 }}
+        pathOptions={{
+          color: "#ffffff",
+          weight: 3,
+          fillColor: "#6282ff",
+          fillOpacity: 1,
+        }}
       />
 
       <FitRoute path={path} from={fromPoint} to={toPoint} />

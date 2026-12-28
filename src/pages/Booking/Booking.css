@@ -417,37 +417,32 @@
 
 .bk-route-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(50px, 0.25fr));
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 2px;
 }
 
 .bk-route-stats > div {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 1px solid var(--bk-line);
-  border-radius: var(--bk-radius-sm);
-  background: var(--bk-surface);
+  padding: 14px 10px;
 }
 
 .bk-route-stats svg {
   flex-shrink: 0;
-  color: var(--bk-accent-soft);
 }
 
 .bk-route-stats small {
   display: block;
   color: var(--bk-faint);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
 }
 
 .bk-route-stats strong {
   display: block;
   margin-top: 2px;
-  font-size: 16px;
+  font-size: 8px;
   font-weight: 700;
 }
 
@@ -491,81 +486,117 @@
   color: var(--bk-muted) !important;
 }
 
-/* ---------- Cars ---------- */
+
+/* =========================================================
+   VERTICAL VEHICLE SELECTOR
+========================================================= */
 
 .bk-cars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
 }
 
+/* Main vehicle card */
+
 .bk-car {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  min-height: 92px;
-  padding: 12px 16px 12px 12px;
+  display: block;
+  min-width: 0;
+  min-height: auto;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--bk-line);
-  border-radius: var(--bk-radius-sm);
-  background: var(--bk-surface);
-  color: inherit;
-  text-align: left;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--bk-text);
+  transition: border-color 0.2s ease,
+              background 0.2s ease,
+              box-shadow 0.2s ease;
 }
 
 .bk-car:hover {
+  transform: none;
   border-color: var(--bk-line-strong);
   background: var(--bk-surface-hover);
-  transform: translateY(-1px);
 }
 
 .bk-car.is-selected {
-  border-color: rgba(98, 130, 255, 0.75);
-  background:
-    radial-gradient(ellipse at 100% 0%, rgba(98, 130, 255, 0.08), transparent 60%),
-    rgba(0, 0, 255, 0.12);
-  box-shadow: 0 10px 30px rgba(0, 0, 255, 0.18);
+  border-color: var(--bk-accent-soft);
+  background: rgba(0, 0, 255, 0.07);
+  box-shadow: 0 8px 28px rgba(0, 0, 255, 0.10);
 }
 
-.bk-car-photo {
+/* Vehicle selection button */
+
+.bk-car-select {
+  position: relative;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bk-car-select:hover {
+  background: transparent;
+}
+
+/* Vehicle image */
+
+.bk-car .bk-car-photo {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 64px;
+  width: 112px;
+  height: 82px;
   overflow: hidden;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
   color: var(--bk-accent-soft);
 }
 
-.bk-car-photo img {
+.bk-car .bk-car-photo img {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
+
+.bk-car .bk-car-photo.is-placeholder {
+  background: rgba(98, 130, 255, 0.08);
+}
+
+/* Vehicle information */
 
 .bk-car-body {
   display: grid;
-  gap: 4px;
+  align-content: center;
+  gap: 7px;
   min-width: 0;
 }
 
 .bk-car-name {
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 750;
+  white-space: normal;
 }
 
 .bk-car-meta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   color: var(--bk-muted);
   font-size: 12px;
+}
+
+.bk-car-meta svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
 }
 
 .bk-car-meta em {
@@ -573,73 +604,173 @@
   font-style: normal;
 }
 
+/* Fare */
+
 .bk-car-price {
   display: grid;
   justify-items: end;
-  gap: 2px;
-  padding-right: 4px;
+  gap: 5px;
+  padding-right: 10px;
 }
 
 .bk-car-price strong {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 800;
-  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .bk-car-price small {
-  color: var(--bk-faint);
+  color: var(--bk-muted);
   font-size: 11px;
-  font-weight: 600;
+  white-space: nowrap;
 }
+
+/* Selected check */
 
 .bk-car-check {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--bk-accent);
-  box-shadow: 0 0 0 3px #06060d;
-  color: #fff;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  top: 10px;
+  right: 10px;
+  width: 21px;
+  height: 21px;
 }
 
-.bk-car.is-selected .bk-car-check {
-  opacity: 1;
-  transform: scale(1);
+/* Expandable vehicle information */
+
+.bk-car-details {
+  margin: 0 16px;
+  border-top: 1px solid var(--bk-line);
 }
 
-.bk-car.is-skeleton {
-  min-height: 92px;
-  background: linear-gradient(90deg, #0d0e1a 0%, #141527 50%, #0d0e1a 100%);
-  background-size: 200% 100%;
-  animation: bk-shimmer 1.4s ease-in-out infinite;
-}
-
-.bk-empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  padding: 30px 18px;
-  border: 1px dashed var(--bk-line-strong);
-  border-radius: var(--bk-radius-sm);
+.bk-car-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
   color: var(--bk-muted);
-  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
 }
 
-.bk-empty svg {
+.bk-car-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.bk-car-details summary > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bk-car-details summary > span svg {
   color: var(--bk-accent-soft);
 }
 
-.bk-empty p,
-.bk-empty small {
-  margin: 0;
+.bk-details-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
+
+.bk-car-details[open] .bk-details-chevron {
+  transform: rotate(180deg);
+}
+
+.bk-car-details-content {
+  display: grid;
+  gap: 13px;
+  padding: 4px 0 16px;
+  animation: bk-fade 0.2s ease;
+}
+
+.bk-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.bk-detail-row > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--bk-muted);
+}
+
+.bk-detail-row > span svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
+}
+
+.bk-detail-row strong {
+  text-align: right;
+  font-weight: 650;
+}
+
+.bk-details-note {
+  margin: 2px 0 0;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: rgba(98, 130, 255, 0.07);
+  color: var(--bk-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Loading cards */
+
+.bk-car.is-skeleton {
+  min-height: 120px;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .bk-car-select {
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .bk-car .bk-car-photo {
+    width: 82px;
+    height: 72px;
+  }
+
+  .bk-car-body {
+    gap: 6px;
+  }
+
+  .bk-car-name {
+    font-size: 15px;
+  }
+
+  .bk-car-price {
+    grid-column: 2;
+    justify-items: start;
+    padding: 0;
+  }
+
+  .bk-car-price strong {
+    font-size: 18px;
+  }
+
+  .bk-car-check {
+    top: 10px;
+    right: 10px;
+  }
+
+  .bk-car-details {
+    margin: 0 14px;
+  }
+
+  .bk-detail-row {
+    font-size: 12px;
+  }
+}
+
 
 /* ---------- Schedule ---------- */
 
@@ -1311,5 +1442,678 @@
   .bk-modal {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+
+/* =========================================================
+   MANZILL77 — TWO-STEP BOOKING FLOW
+========================================================= */
+
+.bk-flow-steps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--bk-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.bk-flow-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--bk-faint);
+}
+
+.bk-flow-step > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--bk-line-strong);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bk-flow-step small {
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.bk-flow-step.is-active {
+  color: #fff;
+}
+
+.bk-flow-step.is-active > span {
+  border-color: var(--bk-accent);
+  background: var(--bk-accent);
+  color: #fff;
+}
+
+.bk-flow-step.is-done {
+  color: var(--bk-success);
+}
+
+.bk-flow-step.is-done > span {
+  border-color: rgba(74, 222, 128, 0.4);
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.bk-flow-line {
+  width: 28px;
+  height: 1px;
+  background: var(--bk-line-strong);
+}
+
+/* Step 1 */
+
+.bk-step-one {
+  display: grid;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.bk-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 0;
+}
+
+.bk-step-actions-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--bk-muted);
+  font-size: 12px;
+}
+
+.bk-step-actions-note svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
+}
+
+/* Step 2 — two-column layout */
+
+.bk-step-two {
+  display: grid;
+  grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.bk-trip-sidebar {
+  position: sticky;
+  top: 96px;
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--bk-line);
+  border-radius: var(--bk-radius);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(98, 130, 255, 0.10),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #14162c, #0b0c17);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.bk-trip-sidebar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.bk-trip-sidebar-heading h2 {
+  margin: 6px 0 0;
+  font-size: 23px;
+  letter-spacing: -0.03em;
+}
+
+.bk-edit-trip {
+  padding: 8px 13px;
+  border: 1px solid var(--bk-line-strong);
+  border-radius: 10px;
+  background: rgba(98, 130, 255, 0.08);
+  color: var(--bk-accent-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.bk-edit-trip:hover {
+  background: rgba(98, 130, 255, 0.18);
+}
+
+/* Route summary */
+
+.bk-trip-route {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  padding: 4px 0 24px;
+}
+
+.bk-trip-route::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  bottom: 42px;
+  left: 6px;
+  border-left: 2px dashed rgba(98, 130, 255, 0.35);
+}
+
+.bk-trip-point {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.bk-trip-dot {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border: 3px solid #14162c;
+  border-radius: 50%;
+}
+
+.bk-trip-dot.is-pickup {
+  background: #4ade80;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.25);
+}
+
+.bk-trip-dot.is-destination {
+  background: var(--bk-accent-soft);
+  box-shadow: 0 0 0 2px rgba(98, 130, 255, 0.25);
+}
+
+.bk-trip-point > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bk-trip-point small,
+.bk-trip-selected-car small,
+.bk-checkout-vehicle small {
+  color: var(--bk-faint);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.bk-trip-point strong {
+  overflow-wrap: anywhere;
+  color: var(--bk-text);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+/* Trip facts */
+
+.bk-trip-facts {
+  display: grid;
+  gap: 17px;
+  padding: 22px 0;
+  border-top: 1px solid var(--bk-line);
+  border-bottom: 1px solid var(--bk-line);
+}
+
+.bk-trip-facts > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bk-trip-facts > div > svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
+}
+
+.bk-trip-facts span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.bk-trip-facts small {
+  color: var(--bk-faint);
+  font-size: 11px;
+}
+
+.bk-trip-facts strong {
+  overflow-wrap: anywhere;
+  color: var(--bk-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+/* Selected vehicle */
+
+.bk-trip-selected-car {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 14px;
+  border: 1px solid var(--bk-line);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.bk-trip-selected-car > svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
+}
+
+.bk-trip-selected-car > div {
+  display: grid;
+  gap: 4px;
+}
+
+.bk-trip-selected-car strong {
+  font-size: 14px;
+}
+
+/* Fare */
+
+.bk-trip-total {
+  display: grid;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+.bk-trip-total > span {
+  color: var(--bk-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bk-trip-total > strong {
+  font-size: 34px;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
+.bk-trip-total > small {
+  color: var(--bk-faint);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Right content */
+
+.bk-step-content {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.bk-vehicle-stage,
+.bk-checkout-stage {
+  min-width: 0;
+}
+
+.bk-card-title-group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bk-card-title-group h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.bk-card-title-group p {
+  margin: 0;
+  color: var(--bk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bk-vehicle-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bk-line);
+}
+
+.bk-vehicle-actions .bk-btn-primary {
+  width: auto;
+  min-width: 210px;
+}
+
+/* Checkout stage */
+
+.bk-checkout-vehicle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--bk-line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.bk-checkout-vehicle-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 13px;
+  background: rgba(98, 130, 255, 0.12);
+  color: var(--bk-accent-soft);
+}
+
+.bk-checkout-vehicle > div:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bk-checkout-vehicle h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.bk-checkout-vehicle p {
+  margin: 0;
+  color: var(--bk-muted);
+  font-size: 12px;
+}
+
+.bk-checkout-vehicle > strong {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.bk-checkout-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid rgba(98, 130, 255, 0.25);
+  border-radius: 14px;
+  background: rgba(98, 130, 255, 0.07);
+}
+
+.bk-checkout-notice > svg {
+  flex-shrink: 0;
+  color: var(--bk-accent-soft);
+}
+
+.bk-checkout-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.bk-checkout-notice p {
+  margin: 0;
+  color: var(--bk-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* Responsive */
+
+@media (max-width: 960px) {
+  .bk-step-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bk-trip-sidebar {
+    position: static;
+  }
+
+  .bk-trip-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .bk-flow-steps {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 10px;
+  }
+
+  .bk-flow-step {
+    gap: 5px;
+  }
+
+  .bk-flow-step small {
+    font-size: 10px;
+  }
+
+  .bk-flow-line {
+    width: 12px;
+  }
+
+  .bk-step-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bk-step-actions .bk-btn-primary {
+    width: 100%;
+  }
+
+  .bk-step-actions-note {
+    align-items: flex-start;
+  }
+
+  .bk-trip-sidebar {
+    padding: 20px 16px;
+  }
+
+  .bk-trip-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bk-vehicle-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .bk-vehicle-actions .bk-btn-primary,
+  .bk-vehicle-actions .bk-btn-secondary {
+    width: 100%;
+  }
+
+  .bk-checkout-vehicle {
+    flex-wrap: wrap;
+  }
+
+  .bk-checkout-vehicle > strong {
+    width: 100%;
+    padding-left: 68px;
+  }
+}
+
+
+/* =========================================================
+   STEP 1 — MATCH STEP 2 LAYOUT
+   Same width, columns, spacing and alignment.
+========================================================= */
+
+.bk-page .bk-step-one {
+  display: grid;
+  grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.bk-page .bk-step-one-summary {
+  grid-column: 1;
+  grid-row: 1;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.bk-page .bk-step-one-main {
+  grid-column: 2;
+  grid-row: 1;
+
+  display: grid;
+  align-content: start;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.bk-page .bk-step-one-main > .bk-card {
+  min-width: 0;
+  padding: 22px;
+}
+
+.bk-page .bk-step-one-main .bk-card-head {
+  margin-bottom: 16px;
+}
+
+.bk-page .bk-step-one-main .bk-locations {
+  gap: 10px;
+}
+
+.bk-page .bk-step-one-main .bk-location-stack {
+  gap: 8px;
+}
+
+.bk-page .bk-step-one-main .bk-location-row {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.bk-page .bk-step-one-main .bk-schedule {
+  gap: 13px;
+}
+
+.bk-page .bk-step-one-main .bk-map {
+  height: 190px;
+}
+
+.bk-page .bk-step-one-main .bk-map-wrap.is-loading,
+.bk-page .bk-step-one-main .bk-map.is-loading {
+  height: 190px;
+}
+
+.bk-page .bk-step-one-main .bk-passengers {
+  margin-top: 14px;
+  padding-top: 14px;
+}
+
+.bk-page .bk-step-one-main > .bk-alert {
+  margin: 0;
+}
+
+.bk-page .bk-step-one-main > .bk-step-actions {
+  margin: 0;
+  padding: 8px 0;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 960px) {
+  .bk-page .bk-step-one {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .bk-page .bk-step-one-summary,
+  .bk-page .bk-step-one-main {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .bk-page .bk-step-one-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .bk-page .bk-step-one {
+    gap: 16px;
+  }
+
+  .bk-page .bk-step-one-main {
+    gap: 14px;
+  }
+
+  .bk-page .bk-step-one-main > .bk-card {
+    padding: 20px 16px;
+  }
+
+  .bk-page .bk-step-one-main .bk-map {
+    height: 180px;
+  }
+}
+
+/* STEP 2 — PASSENGER SELECTOR */
+
+.bk-page .bk-step-two-passengers {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--bk-line);
+}
+
+.bk-page .bk-step-two-passengers-info h3 {
+  margin: 0 0 5px;
+  color: var(--bk-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bk-page .bk-step-two-passengers-info p {
+  margin: 0;
+  color: var(--bk-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .bk-page .bk-step-two-passengers {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

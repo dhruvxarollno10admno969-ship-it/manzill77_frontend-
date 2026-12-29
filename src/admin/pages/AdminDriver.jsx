@@ -24,8 +24,6 @@ const AdminDrivers = () => {
   const [search, setSearch] = useState("");
 
   const [selectedDriverId, setSelectedDriverId] = useState(null);
-  const setSelectedDriver = (driver) =>
-    setSelectedDriverId(driver?.firebaseId ?? null);
   const [driverToDelete, setDriverToDelete] = useState(null);
 
   const [showAddDriver, setShowAddDriver] = useState(false);
@@ -47,6 +45,14 @@ const AdminDrivers = () => {
     phone: "",
     status: "Active",
   });
+
+  // =========================================================
+  // SELECT DRIVER
+  // =========================================================
+
+  const setSelectedDriver = (driver) => {
+    setSelectedDriverId(driver?.firebaseId ?? null);
+  };
 
   // =========================================================
   // CLEAN UP PREVIEW URL
@@ -88,6 +94,7 @@ const AdminDrivers = () => {
         driverList.sort((a, b) => {
           const aTime = a.createdAt?.seconds || 0;
           const bTime = b.createdAt?.seconds || 0;
+
           return bTime - aTime;
         });
 
@@ -99,11 +106,11 @@ const AdminDrivers = () => {
         console.error("Firebase drivers listener error:", error);
 
         setFirebaseError(
-          "Unable to load drivers from Firebase. Please check your Firebase configuration and Firestore rules.",
+          "Unable to load drivers from Firebase. Please check your Firebase configuration and Firestore rules."
         );
 
         setLoading(false);
-      },
+      }
     );
 
     return () => unsubscribe();
@@ -138,7 +145,7 @@ const AdminDrivers = () => {
       },
       (error) => {
         console.error("Firebase vehicles listener error:", error);
-      },
+      }
     );
 
     return () => unsubscribe();
@@ -153,7 +160,7 @@ const AdminDrivers = () => {
 
     return (
       vehicles.find(
-        (vehicle) => vehicle.firebaseId === driver.vehicleId,
+        (vehicle) => vehicle.firebaseId === driver.vehicleId
       ) || null
     );
   };
@@ -174,22 +181,13 @@ const AdminDrivers = () => {
   });
 
   // =========================================================
-  // KEEP SELECTED DRIVER UPDATED
+  // GET SELECTED DRIVER
   // =========================================================
 
-  useEffect(() => {
-    if (!selectedDriver) return;
-
-    const latestDriver = driversWithVehicles.find(
-      (driver) => driver.firebaseId === selectedDriver.firebaseId
-    );
-
-    if (latestDriver) {
-      setSelectedDriver(latestDriver);
-    } else {
-      setSelectedDriver(null);
-    }
-  }, [drivers, vehicles]);
+  const selectedDriver =
+    driversWithVehicles.find(
+      (driver) => driver.firebaseId === selectedDriverId
+    ) || null;
 
   // =========================================================
   // SEARCH
@@ -217,7 +215,7 @@ const AdminDrivers = () => {
   const totalDrivers = drivers.length;
 
   const activeDrivers = drivers.filter(
-    (driver) => driver.status === "Active",
+    (driver) => driver.status === "Active"
   ).length;
 
   const inactiveDrivers = totalDrivers - activeDrivers;
@@ -251,7 +249,7 @@ const AdminDrivers = () => {
       if (match) {
         highestNumber = Math.max(
           highestNumber,
-          parseInt(match[1], 10),
+          parseInt(match[1], 10)
         );
       }
     });
@@ -286,16 +284,18 @@ const AdminDrivers = () => {
 
     if (!allowedTypes.includes(file.type)) {
       setUploadError(
-        "Only JPG, PNG and WEBP images are allowed.",
+        "Only JPG, PNG and WEBP images are allowed."
       );
+
       e.target.value = "";
       return;
     }
 
     if (file.size > 1024 * 1024) {
       setUploadError(
-        "Driving licence image must be 1 MB or smaller.",
+        "Driving licence image must be 1 MB or smaller."
       );
+
       e.target.value = "";
       return;
     }
@@ -325,8 +325,9 @@ const AdminDrivers = () => {
 
     if (!licenceFile) {
       setUploadError(
-        "Please upload the driver's driving licence photo.",
+        "Please upload the driver's driving licence photo."
       );
+
       return;
     }
 
@@ -338,7 +339,7 @@ const AdminDrivers = () => {
 
       if (!currentUser) {
         throw new Error(
-          "Admin session expired. Please sign in again.",
+          "Admin session expired. Please sign in again."
         );
       }
 
@@ -362,7 +363,7 @@ const AdminDrivers = () => {
             Authorization: `Bearer ${idToken}`,
           },
           body: formData,
-        },
+        }
       );
 
       let uploadResult;
@@ -371,7 +372,7 @@ const AdminDrivers = () => {
         uploadResult = await uploadResponse.json();
       } catch {
         throw new Error(
-          "The server returned an invalid upload response.",
+          "The server returned an invalid upload response."
         );
       }
 
@@ -381,7 +382,7 @@ const AdminDrivers = () => {
         !uploadResult.imageUrl
       ) {
         throw new Error(
-          uploadResult.message || "Driving licence upload failed.",
+          uploadResult.message || "Driving licence upload failed."
         );
       }
 
@@ -422,7 +423,7 @@ const AdminDrivers = () => {
       console.error("Error adding driver:", error);
 
       setUploadError(
-        error.message || "Failed to add driver. Please try again.",
+        error.message || "Failed to add driver. Please try again."
       );
     } finally {
       setSavingDriver(false);
@@ -442,7 +443,7 @@ const AdminDrivers = () => {
       const driverRef = doc(
         db,
         "drivers",
-        driverToDelete.firebaseId,
+        driverToDelete.firebaseId
       );
 
       await runTransaction(db, async (transaction) => {
@@ -477,10 +478,9 @@ const AdminDrivers = () => {
         transaction.delete(driverRef);
       });
 
-      if (
-        selectedDriver?.firebaseId === driverToDelete.firebaseId
-      ) {
-        setSelectedDriver(null);
+      // Close drawer if the deleted driver was selected
+      if (selectedDriverId === driverToDelete.firebaseId) {
+        setSelectedDriverId(null);
       }
 
       setDriverToDelete(null);
@@ -488,7 +488,7 @@ const AdminDrivers = () => {
       console.error("Error deleting driver:", error);
 
       alert(
-        error.message || "Failed to remove driver. Please try again.",
+        error.message || "Failed to remove driver. Please try again."
       );
     } finally {
       setDeletingDriver(false);
@@ -689,7 +689,7 @@ const AdminDrivers = () => {
                               window.open(
                                 driver.licenceImage,
                                 "_blank",
-                                "noopener,noreferrer",
+                                "noopener,noreferrer"
                               );
                             }}
                           >
@@ -715,6 +715,7 @@ const AdminDrivers = () => {
                               <strong>
                                 {driver.assignedVehicle.name}
                               </strong>
+
                               <span>
                                 {driver.assignedVehicle.number}
                               </span>

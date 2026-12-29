@@ -12,6 +12,10 @@ import {
   LockKeyhole,
   MapPin,
   Users,
+  Luggage,
+  Minus,
+  Plus,
+  ShieldCheck,
 } from "lucide-react";
 import { useSearchParams, useLocation, useNavigate } from "react-router-dom";
 
@@ -31,6 +35,8 @@ import { useRouteCalculation } from "./hooks/useRouteCalculation";
 import { validateBooking } from "./utils/bookingValidation";
 
 const RouteMap = lazy(() => import("./components/RouteMap"));
+
+const DEFAULT_EXTRA_LUGGAGE_CHARGE = 100;
 
 const normalizeTripType = (value) =>
   value === "Round Trip" || value === "Road Trip" ? "Road Trip" : "One Way";
@@ -57,6 +63,9 @@ const formatTime = (value) => {
     minute: "2-digit",
   });
 };
+
+const formatCurrency = (amount) =>
+  `₹${Number(amount || 0).toLocaleString("en-IN")}`;
 
 export default function Booking() {
   const navigate = useNavigate();
@@ -108,6 +117,13 @@ export default function Booking() {
 
   const [error, setError] = useState("");
 
+  // --------------------------------------------------
+  // EXTRA LUGGAGE & TERMS
+  // --------------------------------------------------
+
+  const [extraLuggageBags, setExtraLuggageBags] = useState(0);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+
   const isRoadTrip = tripType === "Road Trip";
 
   // --------------------------------------------------
@@ -123,21 +139,17 @@ export default function Booking() {
     handleVehicleChange,
   } = useVehicles(location.state?.vehicleId || searchParams.get("vehicle"));
 
-  // Use the selected vehicle's actual capacity.
-  // The fallback is used before a vehicle is available.
   const maxPassengers = Math.max(
     1,
     Number(selectedVehicle?.maxPassengers ?? 7),
   );
 
-  // Keep passenger count within the selected vehicle's capacity.
   useEffect(() => {
     setPassengerCount((currentCount) =>
       Math.min(Math.max(1, currentCount), maxPassengers),
     );
   }, [maxPassengers]);
 
-  // Safe passenger value used throughout the booking flow.
   const passengers = Math.min(
     Math.max(1, passengerCount),
     maxPassengers,
@@ -183,9 +195,11 @@ export default function Booking() {
   // --------------------------------------------------
 
   const selectedPricePerKm = selectedVehicle
-    ? isRoadTrip
-      ? selectedVehicle.roadTripPricePerKm
-      : selectedVehicle.oneWayPricePerKm
+    ? Number(
+        isRoadTrip
+          ? selectedVehicle.roadTripPricePerKm
+          : selectedVehicle.oneWayPricePerKm,
+      )
     : null;
 
   let fare = null;
@@ -193,14 +207,36 @@ export default function Booking() {
   if (
     distance !== null &&
     selectedVehicle &&
-    selectedPricePerKm !== null
+    Number.isFinite(selectedPricePerKm)
   ) {
     const km = Math.round(distance * 10) / 10;
+    const baseFare = Number(selectedVehicle.baseFare || 0);
 
     fare = isRoadTrip
       ? Math.ceil(km * selectedPricePerKm)
-      : Math.ceil(selectedVehicle.baseFare + km * selectedPricePerKm);
+      : Math.ceil(baseFare + km * selectedPricePerKm);
   }
+
+  // Vehicle-specific charge takes priority.
+  // Default extra luggage charge is ₹100 per bag.
+  const configuredLuggageCharge = Number(
+    selectedVehicle?.extraLuggageChargePerBag ??
+      selectedVehicle?.extraLuggageCharge ??
+      DEFAULT_EXTRA_LUGGAGE_CHARGE,
+  );
+
+  const extraLuggageChargePerBag =
+    Number.isFinite(configuredLuggageCharge) && configuredLuggageCharge >= 0
+      ? configuredLuggageCharge
+      : DEFAULT_EXTRA_LUGGAGE_CHARGE;
+
+  const extraLuggageTotal =
+    extraLuggageBags * extraLuggageChargePerBag;
+
+  const finalFare =
+    fare !== null ? fare + extraLuggageTotal : null;
+
+  const includedLuggage = selectedVehicle?.luggage ?? "Not specified";
 
   // --------------------------------------------------
   // INITIAL ROUTE CALCULATION
@@ -333,6 +369,10 @@ export default function Booking() {
 
   const handleVehicleSelect = (id) => {
     handleVehicleChange(id);
+
+    // Reset vehicle-specific selections when the vehicle changes.
+    setExtraLuggageBags(0);
+    setTermsAccepted(false);
     setError("");
   };
 
@@ -346,6 +386,19 @@ export default function Booking() {
     setPassengerCount((currentCount) =>
       Math.min(maxPassengers, currentCount + 1),
     );
+  };
+
+  const handleExtraLuggageToggle = (event) => {
+    setExtraLuggageBags(event.target.checked ? 1 : 0);
+    setError("");
+  };
+
+  const decreaseExtraLuggage = () => {
+    setExtraLuggageBags((current) => Math.max(1, current - 1));
+  };
+
+  const increaseExtraLuggage = () => {
+    setExtraLuggageBags((current) => current + 1);
   };
 
   // --------------------------------------------------
@@ -415,6 +468,16 @@ export default function Booking() {
 
     if (validationError) {
       setError(validationError);
+      return;
+    }
+
+    if (!Number.isInteger(extraLuggageBags) || extraLuggageBags < 0) {
+      setError("Please select a valid number of extra luggage bags.");
+      return;
+    }
+
+    if (!termsAccepted) {
+      setError("Please accept the Terms & Conditions before continuing.");
       return;
     }
 
@@ -869,8 +932,9 @@ export default function Booking() {
               <div className="bk-trip-total">
                 <span>Estimated fare</span>
                 <strong>
-                  {fare !== null ? `₹${fare.toLocaleString("en-IN")}` : "—"}
+                  {finalFare !== null ? formatCurrency(finalFare) : "—"}
                 </strong>
+                <small>Includes selected extra luggage charges.</small>
                 <small>Final fare is subject to server-side verification.</small>
               </div>
             </aside>
@@ -898,7 +962,7 @@ export default function Booking() {
                     passengers={passengers}
                   />
 
-                  {/* PASSENGER SELECTOR — STEP 2 */}
+                  {/* PASSENGER SELECTOR */}
                   <div className="bk-step-two-passengers">
                     <div className="bk-step-two-passengers-info">
                       <h3>Passenger capacity</h3>
@@ -917,6 +981,227 @@ export default function Booking() {
                       disabled={!selectedVehicle}
                     />
                   </div>
+
+                  {/* EXTRA LUGGAGE ADD-ON */}
+                  <section
+                    className={`bk-extra-luggage ${
+                      extraLuggageBags > 0 ? "is-selected" : ""
+                    }`}
+                    aria-labelledby="bk-extra-luggage-title"
+                  >
+                    <div className="bk-extra-luggage-header">
+                      <div className="bk-extra-luggage-icon">
+                        <Luggage size={23} />
+                      </div>
+
+                      <div className="bk-extra-luggage-heading">
+                        <h3 id="bk-extra-luggage-title">Extra luggage</h3>
+                        <p>
+                          Add extra bags if your luggage exceeds the included
+                          vehicle capacity.
+                        </p>
+                      </div>
+
+                      <label className="bk-extra-luggage-toggle">
+                        <input
+                          type="checkbox"
+                          checked={extraLuggageBags > 0}
+                          disabled={!selectedVehicle}
+                          onChange={handleExtraLuggageToggle}
+                          aria-label="Add extra luggage"
+                        />
+                        <span className="bk-extra-luggage-switch" />
+                      </label>
+                    </div>
+
+                    <div className="bk-extra-luggage-info">
+                      <div>
+                        <span>Included luggage</span>
+                        <strong>{includedLuggage} bag(s)</strong>
+                      </div>
+
+                      <div>
+                        <span>Extra bag charge</span>
+                        <strong>
+                          {formatCurrency(extraLuggageChargePerBag)} / bag
+                        </strong>
+                      </div>
+                    </div>
+
+                    {extraLuggageBags > 0 && (
+                      <div className="bk-extra-luggage-quantity">
+                        <div>
+                          <strong>Additional bags</strong>
+                          <small>
+                            {formatCurrency(extraLuggageTotal)} extra
+                          </small>
+                        </div>
+
+                        <div className="bk-luggage-stepper">
+                          <button
+                            type="button"
+                            onClick={decreaseExtraLuggage}
+                            disabled={extraLuggageBags <= 1}
+                            aria-label="Remove one extra luggage bag"
+                          >
+                            <Minus size={16} />
+                          </button>
+
+                          <strong>{extraLuggageBags}</strong>
+
+                          <button
+                            type="button"
+                            onClick={increaseExtraLuggage}
+                            aria-label="Add one extra luggage bag"
+                          >
+                            <Plus size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {!selectedVehicle && (
+                      <p className="bk-extra-luggage-hint">
+                        Select a vehicle first to add extra luggage.
+                      </p>
+                    )}
+                  </section>
+
+                  {/* TERMS & CONDITIONS */}
+                  <section
+                    className="bk-terms-section"
+                    aria-labelledby="bk-terms-title"
+                  >
+                    <div className="bk-terms-heading">
+                      <ShieldCheck size={21} />
+                      <div>
+                        <h3 id="bk-terms-title">Terms & Conditions</h3>
+                        <p>Please review the booking conditions.</p>
+                      </div>
+                    </div>
+
+                    <div className="bk-terms-list">
+                      <details>
+                        <summary>1. Booking and journey rules</summary>
+                        <div className="bk-terms-content">
+                          <p>
+                            Please provide accurate pickup, destination,
+                            passenger, and travel details. The customer should
+                            be available at the selected pickup location and
+                            time.
+                          </p>
+                          <p>
+                            Any change to the journey details may affect the
+                            final fare and must be confirmed with MANZILL77.
+                          </p>
+                        </div>
+                      </details>
+
+                      <details>
+                        <summary>2. Fare and additional charges</summary>
+                        <div className="bk-terms-content">
+                          <ul>
+                            <li>
+                              <strong>One Way:</strong> Base fare plus the
+                              applicable per-kilometre rate. Toll charges are
+                              included.
+                            </li>
+                            <li>
+                              <strong>Road Trip:</strong> Applicable
+                              per-kilometre rate. Toll charges are extra.
+                            </li>
+                            <li>
+                              Parking charges are extra.
+                            </li>
+                            <li>
+                              Additional kilometres beyond the agreed journey
+                              may be charged separately.
+                            </li>
+                            <li>
+                              Extra luggage is charged at the displayed
+                              per-bag rate.
+                            </li>
+                          </ul>
+                        </div>
+                      </details>
+
+                      <details>
+                        <summary>3. Passenger and luggage policy</summary>
+                        <div className="bk-terms-content">
+                          <p>
+                            Passenger count must not exceed the selected
+                            vehicle's maximum seating capacity.
+                          </p>
+                          <p>
+                            Each vehicle has an included luggage capacity.
+                            Additional bags must be selected during booking
+                            and are subject to available vehicle space.
+                          </p>
+                        </div>
+                      </details>
+
+                      <details>
+                        <summary>4. Cancellation policy</summary>
+                        <div className="bk-terms-content">
+                          <p>
+                            Cancellation is free when requested more than
+                            1.5 hours before the scheduled pickup time.
+                          </p>
+                          <p>
+                            Cancellations made within 1.5 hours of pickup
+                            are subject to a 3% cancellation charge.
+                          </p>
+                        </div>
+                      </details>
+                    </div>
+
+                    <label className="bk-terms-accept">
+                      <input
+                        type="checkbox"
+                        checked={termsAccepted}
+                        onChange={(event) => {
+                          setTermsAccepted(event.target.checked);
+                          setError("");
+                        }}
+                      />
+
+                      <span>
+                        I have read and agree to the Terms & Conditions and
+                        booking policies.
+                      </span>
+                    </label>
+
+                    {!termsAccepted && (
+                      <p className="bk-terms-required">
+                        Acceptance is required before checkout.
+                      </p>
+                    )}
+                  </section>
+
+                  {/* FARE PREVIEW */}
+                  {selectedVehicle && fare !== null && (
+                    <div className="bk-fare-preview">
+                      <div>
+                        <span>Trip fare</span>
+                        <strong>{formatCurrency(fare)}</strong>
+                      </div>
+
+                      <div>
+                        <span>
+                          Extra luggage ({extraLuggageBags} bag
+                          {extraLuggageBags === 1 ? "" : "s"})
+                        </span>
+                        <strong>
+                          {formatCurrency(extraLuggageTotal)}
+                        </strong>
+                      </div>
+
+                      <div className="bk-fare-preview-total">
+                        <span>Estimated total</span>
+                        <strong>{formatCurrency(finalFare)}</strong>
+                      </div>
+                    </div>
+                  )}
 
                   {error && (
                     <p className="bk-alert is-error" role="alert">
@@ -945,6 +1230,7 @@ export default function Booking() {
                 </section>
               )}
 
+              {/* CHECKOUT */}
               {bookingStage === "payment" && (
                 <section className="bk-card bk-checkout-stage">
                   <div className="bk-card-head">
@@ -966,13 +1252,39 @@ export default function Booking() {
                       <p>
                         {passengers} passenger(s) · {formatDistance(distance)}
                       </p>
+                      {extraLuggageBags > 0 && (
+                        <p>
+                          {extraLuggageBags} extra luggage bag(s)
+                        </p>
+                      )}
                     </div>
 
                     <strong>
-                      {fare !== null
-                        ? `₹${fare.toLocaleString("en-IN")}`
-                        : "—"}
+                      {finalFare !== null ? formatCurrency(finalFare) : "—"}
                     </strong>
+                  </div>
+
+                  {/* CHECKOUT FARE BREAKDOWN */}
+                  <div className="bk-checkout-fare-breakdown">
+                    <h3>Fare breakdown</h3>
+
+                    <div>
+                      <span>Trip fare</span>
+                      <strong>{formatCurrency(fare)}</strong>
+                    </div>
+
+                    <div>
+                      <span>
+                        Extra luggage ({extraLuggageBags} bag
+                        {extraLuggageBags === 1 ? "" : "s"})
+                      </span>
+                      <strong>{formatCurrency(extraLuggageTotal)}</strong>
+                    </div>
+
+                    <div className="bk-checkout-fare-total">
+                      <span>Total estimated fare</span>
+                      <strong>{formatCurrency(finalFare)}</strong>
+                    </div>
                   </div>
 
                   <div className="bk-checkout-notice">

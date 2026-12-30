@@ -1,3 +1,4 @@
+
 import {
   LayoutDashboard,
   CalendarCheck,
@@ -6,6 +7,7 @@ import {
   Car,
   IndianRupee,
   MessageSquareQuote,
+  Building2,
   ArrowLeft,
   X,
 } from "lucide-react";
@@ -39,13 +41,16 @@ function AdminSidebar({ isOpen, onClose }) {
       path: "/admin/vehicles",
       icon: Car,
     },
-
     {
-  label: "contact enquiries",
-  path: "/admin/contact-enquiries",
-  icon: MessageSquareQuote,
-},
-
+      label: "Vendors",
+      path: "/admin/vendors",
+      icon: Building2,
+    },
+    {
+      label: "Contact Enquiries",
+      path: "/admin/contact-enquiries",
+      icon: MessageSquareQuote,
+    },
     {
       label: "Pricing",
       path: "/admin/pricing",
@@ -54,122 +59,87 @@ function AdminSidebar({ isOpen, onClose }) {
   ];
 
   return (
-  <>
-    <aside
-      className={`admin-sidebar ${
-        isOpen ? "admin-sidebar-open" : ""
-      }`}
-    >
+    <>
+      <aside
+        className={`admin-sidebar ${
+          isOpen ? "admin-sidebar-open" : ""
+        }`}
+      >
+        {/* BRAND */}
+        <div className="admin-sidebar-brand">
+          <Link to="/admin" onClick={onClose}>
+            <span className="admin-brand-mark">M</span>
 
-      {/* BRAND */}
+            <div className="admin-brand-text">
+              <strong>MANZILL77</strong>
+              <span>ADMIN PANEL</span>
+            </div>
+          </Link>
 
-      <div className="admin-sidebar-brand">
+          <button
+            className="admin-sidebar-close"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
 
-        <Link to="/admin" onClick={onClose}>
-          <span className="admin-brand-mark">M</span>
-
-          <div className="admin-brand-text">
-            <strong>MANZILL</strong>
-            <span>ADMIN PANEL</span>
+        {/* NAVIGATION */}
+        <nav className="admin-navigation">
+          <div className="admin-navigation-label">
+            MANAGEMENT
           </div>
-        </Link>
 
-        <button
-          className="admin-sidebar-close"
-          onClick={onClose}
-          aria-label="Close menu"
-        >
-          <X size={20} />
-        </button>
+          {navigation.map((item) => {
+            const Icon = item.icon;
 
-      </div>
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/admin"}
+                onClick={onClose}
+                className={({ isActive }) =>
+                  `admin-nav-link ${
+                    isActive ? "admin-nav-link-active" : ""
+                  }`
+                }
+              >
+                <Icon size={18} strokeWidth={1.8} />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
 
+        {/* BOTTOM */}
+        <div className="admin-sidebar-bottom">
+          <Link
+            to="/"
+            className="admin-back-website"
+            onClick={onClose}
+          >
+            <ArrowLeft size={17} />
+            <span>Back to Website</span>
+          </Link>
 
-      {/* NAVIGATION */}
-
-      <nav className="admin-navigation">
-
-        <div className="admin-navigation-label">
-          MANAGEMENT
+          <div className="admin-sidebar-version">
+            <span>MANZILL77</span>
+            <small>ADMIN v1.0</small>
+          </div>
         </div>
+      </aside>
 
-        {navigation.map((item) => {
-
-          const Icon = item.icon;
-
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/admin"}
-              onClick={onClose}
-              className={({ isActive }) =>
-                `admin-nav-link ${
-                  isActive
-                    ? "admin-nav-link-active"
-                    : ""
-                }`
-              }
-            >
-              <Icon
-                size={18}
-                strokeWidth={1.8}
-              />
-
-              <span>{item.label}</span>
-
-            </NavLink>
-          );
-
-        })}
-
-      </nav>
-
-
-      {/* BOTTOM */}
-
-      <div className="admin-sidebar-bottom">
-
-        <Link
-          to="/"
-          className="admin-back-website"
+      {/* OVERLAY */}
+      {isOpen && (
+        <div
+          className="admin-sidebar-overlay"
           onClick={onClose}
-        >
-          <ArrowLeft size={17} />
-
-          <span>
-            Back to Website
-          </span>
-        </Link>
-
-        <div className="admin-sidebar-version">
-
-          <span>
-            MANZILL 777
-          </span>
-
-          <small>
-            ADMIN v1.0
-          </small>
-
-        </div>
-
-      </div>
-
-    </aside>
-
-
-    {/* OVERLAY */}
-
-    {isOpen && (
-      <div
-        className="admin-sidebar-overlay"
-        onClick={onClose}
-      />
-    )}
-
-  </>
-);
+        />
+      )}
+    </>
+  );
 }
 
 export default AdminSidebar;

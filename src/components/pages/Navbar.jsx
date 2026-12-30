@@ -11,6 +11,7 @@ import {
   Settings,
   LogOut,
   ShieldCheck,
+  LayoutDashboard,
 } from "lucide-react";
 
 import {
@@ -25,53 +26,118 @@ import { auth } from "../../firebase";
 import { useAuth } from "../../context/AuthContext";
 import "../styles/navbar.css";
 
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:6001"
+).replace(/\/$/, "");
+
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [vendorAccount, setVendorAccount] = useState(null);
+
   const { user, isAdmin } = useAuth();
 
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close menus when the route changes (state update during render is the
-  // React-recommended way to reset state on a prop change).
+  const profileRef = useRef(null);
+
+  // Close menus when the route changes.
   const [lastPath, setLastPath] = useState(location.pathname);
+
   if (lastPath !== location.pathname) {
     setLastPath(location.pathname);
     setMenuOpen(false);
     setProfileOpen(false);
   }
 
-  // Close the profile dropdown on outside click or Escape.
-  const profileRef = useRef(null);
+  // Verify whether the logged-in user is an active vendor.
+  useEffect(() => {
+    let active = true;
+
+    const verifyVendor = async () => {
+      setVendorAccount(null);
+
+      if (!user || isAdmin) return;
+
+      try {
+        const token = await user.getIdToken();
+
+        const response = await fetch(`${API_URL}/api/vendors/auth`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (
+          active &&
+          response.ok &&
+          data.success &&
+          data.vendor
+        ) {
+          setVendorAccount(data.vendor);
+        }
+      } catch (error) {
+        console.error("Vendor verification error:", error);
+      }
+    };
+
+    verifyVendor();
+
+    return () => {
+      active = false;
+    };
+  }, [user, isAdmin]);
+
+  // Close profile dropdown on outside click or Escape.
   useEffect(() => {
     if (!profileOpen) return undefined;
 
     const onPointerDown = (event) => {
-      if (!profileRef.current?.contains(event.target)) setProfileOpen(false);
+      if (!profileRef.current?.contains(event.target)) {
+        setProfileOpen(false);
+      }
     };
+
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setProfileOpen(false);
+      if (event.key === "Escape") {
+        setProfileOpen(false);
+      }
     };
 
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+
     return () => {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [profileOpen]);
 
-  // Shadow/compact navbar once the page is scrolled.
+  // Navbar scroll effect.
   const [scrolled, setScrolled] = useState(false);
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+    };
+
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+
+    window.addEventListener("scroll", onScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
-  // Menu helpers
+  // Close menus.
   const closeMenu = () => {
     setMenuOpen(false);
     setProfileOpen(false);
@@ -79,7 +145,7 @@ function Navbar() {
 
   const isActive = (path) => location.pathname === path;
 
-  // Section navigation
+  // Homepage section navigation.
   const handleSectionClick = (event, sectionId) => {
     event.preventDefault();
     closeMenu();
@@ -88,7 +154,10 @@ function Navbar() {
 
     if (location.pathname === "/") {
       if (location.hash !== hash) {
-        navigate({ pathname: "/", hash });
+        navigate({
+          pathname: "/",
+          hash,
+        });
       } else {
         document.getElementById(sectionId)?.scrollIntoView({
           behavior: "smooth",
@@ -105,7 +174,7 @@ function Navbar() {
     });
   };
 
-  // Scroll to homepage section
+  // Scroll to homepage section after navigation.
   useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return;
 
@@ -123,9 +192,9 @@ function Navbar() {
     return () => cancelAnimationFrame(frame);
   }, [location.pathname, location.hash]);
 
-  // Close drawer with Escape and prevent background scrolling
+  // Mobile drawer: Escape and background scrolling.
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -134,6 +203,7 @@ function Navbar() {
     };
 
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = "hidden";
 
     window.addEventListener("keydown", handleKeyDown);
@@ -144,10 +214,11 @@ function Navbar() {
     };
   }, [menuOpen]);
 
-  // Logout
+  // Logout.
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      setVendorAccount(null);
       closeMenu();
       navigate("/");
     } catch (error) {
@@ -155,31 +226,45 @@ function Navbar() {
     }
   };
 
-  // Admin navigation
+  // Admin navigation.
   const handleAdminNavigation = () => {
     closeMenu();
     navigate("/admin");
   };
 
-  // Profile details
+  // Vendor navigation.
+  const handleVendorNavigation = () => {
+    closeMenu();
+    navigate("/vendor/dashboard");
+  };
+
+  // Determine account role.
+  const isVendor = Boolean(vendorAccount && !isAdmin);
+
+  const accountRole = isAdmin
+    ? "Administrator"
+    : isVendor
+      ? "Verified Vendor"
+      : "Customer";
+
+  // Prefer the vendor business name for vendor accounts.
+  const displayName = isAdmin
+    ? user?.displayName || user?.email?.split("@")[0] || "Admin"
+    : isVendor
+      ? vendorAccount.name
+      : user?.displayName || user?.email?.split("@")[0] || "User";
+
   const avatarLetter =
-    user?.displayName?.charAt(0).toUpperCase() ||
-    user?.email?.charAt(0).toUpperCase() ||
-    "U";
+    displayName?.trim()?.charAt(0)?.toUpperCase() || "U";
 
-  const displayName =
-    user?.displayName ||
-    user?.email?.split("@")[0] ||
-    "User";
-
-  // Homepage section link (a plain render helper, not a component, so the
-  // links aren't remounted on every render).
+  // Homepage section link helper.
   const sectionLink = (section, label) => (
     <a
       key={section}
       href={`/#${section}`}
       className={
-        location.pathname === "/" && location.hash === `#${section}`
+        location.pathname === "/" &&
+        location.hash === `#${section}`
           ? "active"
           : ""
       }
@@ -188,6 +273,76 @@ function Navbar() {
       {label}
     </a>
   );
+
+  // Shared account menu items for desktop and mobile.
+  const renderAccountLinks = (mobile = false) => {
+    const itemClass = mobile
+      ? "mobile-menu-item"
+      : "profile-item";
+
+    if (isAdmin) {
+      return (
+        <button
+          type="button"
+          className={`${itemClass} ${
+            mobile ? "admin-mobile-button" : "admin-panel-item"
+          }`}
+          onClick={handleAdminNavigation}
+        >
+          <ShieldCheck size={18} />
+          <span>Admin Panel</span>
+          <ArrowUpRight size={16} />
+        </button>
+      );
+    }
+
+    if (isVendor) {
+      return (
+        <button
+          type="button"
+          className={`${itemClass} ${
+            mobile ? "vendor-mobile-button" : "vendor-panel-item"
+          }`}
+          onClick={handleVendorNavigation}
+        >
+          <LayoutDashboard size={18} />
+          <span>Vendor Dashboard</span>
+          <ArrowUpRight size={16} />
+        </button>
+      );
+    }
+
+    return (
+      <>
+        <Link
+          to="/profile"
+          className={itemClass}
+          onClick={closeMenu}
+        >
+          <User size={18} />
+          <span>My Profile</span>
+        </Link>
+
+        <Link
+          to="/my-rides"
+          className={itemClass}
+          onClick={closeMenu}
+        >
+          <Car size={18} />
+          <span>My Rides</span>
+        </Link>
+
+        <Link
+          to="/settings"
+          className={itemClass}
+          onClick={closeMenu}
+        >
+          <Settings size={18} />
+          <span>Settings</span>
+        </Link>
+      </>
+    );
+  };
 
   return (
     <header className={`navbar ${scrolled ? "is-scrolled" : ""}`}>
@@ -200,7 +355,7 @@ function Navbar() {
       >
         <img
           src="/car.png"
-          alt="MANZILL 777 Car Service Platform"
+          alt="MANZILL77 Car Service Platform"
           className="navbar-logo-image"
         />
       </Link>
@@ -237,21 +392,18 @@ function Navbar() {
           <div className="profile-wrapper" ref={profileRef}>
             <button
               type="button"
-              className="profile-button"
+              className="profile-button profile-icon-only"
               aria-expanded={profileOpen}
               aria-label="Open profile menu"
+              aria-haspopup="true"
               onClick={() => setProfileOpen((open) => !open)}
             >
               <span className="profile-avatar">
                 {avatarLetter}
               </span>
 
-              <span className="profile-name">
-                {displayName}
-              </span>
-
               <ChevronDown
-                size={16}
+                size={15}
                 className={profileOpen ? "rotate-icon" : ""}
               />
             </button>
@@ -267,59 +419,23 @@ function Navbar() {
                     <strong>{displayName}</strong>
                     <span>{user.email}</span>
 
-                    {isAdmin && (
-                      <small className="admin-role-label">
-                        Administrator
-                      </small>
-                    )}
+                    <small
+                      className={
+                        isAdmin
+                          ? "admin-role-label"
+                          : isVendor
+                            ? "vendor-role-label"
+                            : "customer-role-label"
+                      }
+                    >
+                      {accountRole}
+                    </small>
                   </div>
                 </div>
 
                 <div className="profile-divider" />
 
-                {isAdmin ? (
-                  <button
-                    type="button"
-                    className="profile-item admin-panel-item"
-                    onClick={handleAdminNavigation}
-                  >
-                    <ShieldCheck size={18} />
-                    <span>Admin Panel</span>
-                    <ArrowUpRight
-                      size={16}
-                      className="admin-panel-arrow"
-                    />
-                  </button>
-                ) : (
-                  <>
-                    <Link
-                      to="/profile"
-                      className="profile-item"
-                      onClick={closeMenu}
-                    >
-                      <User size={18} />
-                      <span>My Profile</span>
-                    </Link>
-
-                    <Link
-                      to="/my-rides"
-                      className="profile-item"
-                      onClick={closeMenu}
-                    >
-                      <Car size={18} />
-                      <span>My Rides</span>
-                    </Link>
-
-                    <Link
-                      to="/settings"
-                      className="profile-item"
-                      onClick={closeMenu}
-                    >
-                      <Settings size={18} />
-                      <span>Settings</span>
-                    </Link>
-                  </>
-                )}
+                {renderAccountLinks(false)}
 
                 <div className="profile-divider" />
 
@@ -352,7 +468,7 @@ function Navbar() {
         {menuOpen ? <X size={25} /> : <Menu size={25} />}
       </button>
 
-      {/* MOBILE DRAWER OVERLAY */}
+      {/* MOBILE DRAWER */}
       {menuOpen && (
         <>
           <button
@@ -362,7 +478,6 @@ function Navbar() {
             onClick={closeMenu}
           />
 
-          {/* MOBILE SIDE DRAWER */}
           <aside
             id="mobile-navigation"
             className="mobile-menu"
@@ -421,52 +536,11 @@ function Navbar() {
 
                     <div>
                       <strong>{displayName}</strong>
-                      <span>
-                        {isAdmin ? "Administrator" : user.email}
-                      </span>
+                      <span>{accountRole}</span>
                     </div>
                   </div>
 
-                  {isAdmin ? (
-                    <button
-                      type="button"
-                      className="mobile-menu-item admin-mobile-button"
-                      onClick={handleAdminNavigation}
-                    >
-                      <ShieldCheck size={18} />
-                      <span>Admin Panel</span>
-                      <ArrowUpRight size={16} />
-                    </button>
-                  ) : (
-                    <>
-                      <Link
-                        to="/profile"
-                        onClick={closeMenu}
-                        className="mobile-menu-item"
-                      >
-                        <User size={18} />
-                        <span>My Profile</span>
-                      </Link>
-
-                      <Link
-                        to="/my-rides"
-                        onClick={closeMenu}
-                        className="mobile-menu-item"
-                      >
-                        <Car size={18} />
-                        <span>My Rides</span>
-                      </Link>
-
-                      <Link
-                        to="/settings"
-                        onClick={closeMenu}
-                        className="mobile-menu-item"
-                      >
-                        <Settings size={18} />
-                        <span>Settings</span>
-                      </Link>
-                    </>
-                  )}
+                  {renderAccountLinks(true)}
 
                   <button
                     type="button"

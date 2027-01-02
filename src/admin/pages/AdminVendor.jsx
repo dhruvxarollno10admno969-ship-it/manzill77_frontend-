@@ -1,5 +1,13 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+
 import {
   Building2,
   Plus,
@@ -13,6 +21,12 @@ import {
   UserCheck,
   UserX,
   Clock3,
+  MoreVertical,
+  Check,
+  Ban,
+  Power,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import { auth } from "../../firebase";
@@ -23,6 +37,7 @@ const API_URL = (
 ).replace(/\/$/, "");
 
 const VALID_STATUSES = ["Active", "Suspended", "Deactivated"];
+const ENTRIES_PER_PAGE = 10;
 
 const EMPTY_FORM = {
   name: "",
@@ -31,13 +46,27 @@ const EMPTY_FORM = {
   city: "",
 };
 
+const MENU_WIDTH = 205;
+const MENU_HEIGHT = 170;
+
 function AdminVendors() {
   const [vendors, setVendors] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
 
+  const [currentPage, setCurrentPage] = useState(1);
+
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({
+    top: 0,
+    left: 0,
+  });
+
+  const menuAnchorRef = useRef(null);
+  const menuRef = useRef(null);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState("");
@@ -46,9 +75,9 @@ function AdminVendors() {
   const [saving, setSaving] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(null);
 
-  // =====================================================
+  // =========================================
   // API HELPER
-  // =====================================================
+  // =========================================
 
   const apiRequest = useCallback(async (endpoint, options = {}) => {
     const currentUser = auth.currentUser;
@@ -89,9 +118,104 @@ function AdminVendors() {
     return data;
   }, []);
 
-  // =====================================================
+  // =========================================
+  // CLOSE FLOATING MENU
+  // =========================================
+
+  const closeVendorMenu = useCallback(() => {
+    setOpenMenuId(null);
+    menuAnchorRef.current = null;
+  }, []);
+
+  // =========================================
+  // OPEN FLOATING MENU
+  // =========================================
+
+  const toggleVendorMenu = (event, vendorId) => {
+    event.stopPropagation();
+
+    if (openMenuId === vendorId) {
+      closeVendorMenu();
+      return;
+    }
+
+    const button = event.currentTarget;
+    const rect = button.getBoundingClientRect();
+
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    const openBelow =
+      viewportHeight - rect.bottom >= MENU_HEIGHT + 16;
+
+    let top = openBelow
+      ? rect.bottom + 8
+      : rect.top - MENU_HEIGHT - 8;
+
+    let left = rect.right - MENU_WIDTH;
+
+    // Keep the menu inside the visible screen.
+    top = Math.max(
+      8,
+      Math.min(top, viewportHeight - MENU_HEIGHT - 8)
+    );
+
+    left = Math.max(
+      8,
+      Math.min(left, viewportWidth - MENU_WIDTH - 8)
+    );
+
+    menuAnchorRef.current = button;
+
+    setMenuPosition({ top, left });
+    setOpenMenuId(vendorId);
+  };
+
+  // =========================================
+  // OUTSIDE CLICK, ESCAPE, SCROLL AND RESIZE
+  // =========================================
+
+  useEffect(() => {
+    if (!openMenuId) return;
+
+    const handleOutsideClick = (event) => {
+      const clickedTrigger =
+        menuAnchorRef.current?.contains(event.target);
+
+      const clickedMenu =
+        menuRef.current?.contains(event.target);
+
+      if (!clickedTrigger && !clickedMenu) {
+        closeVendorMenu();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeVendorMenu();
+      }
+    };
+
+    const handleViewportChange = () => {
+      closeVendorMenu();
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("scroll", handleViewportChange, true);
+
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("resize", handleViewportChange);
+      window.removeEventListener("scroll", handleViewportChange, true);
+    };
+  }, [openMenuId, closeVendorMenu]);
+
+  // =========================================
   // LOAD VENDORS
-  // =====================================================
+  // =========================================
 
   const loadVendors = useCallback(async () => {
     setLoading(true);
@@ -101,10 +225,10 @@ function AdminVendors() {
       const data = await apiRequest("/api/vendors");
 
       setVendors(
-        Array.isArray(data.vendors)
-          ? data.vendors
-          : []
+        Array.isArray(data.vendors) ? data.vendors : []
       );
+
+      setCurrentPage(1);
     } catch (err) {
       console.error("Load vendors error:", err);
       setError(err.message || "Unable to load vendors.");
@@ -117,9 +241,18 @@ function AdminVendors() {
     loadVendors();
   }, [loadVendors]);
 
-  // =====================================================
+  // =========================================
+  // RESET PAGE WHEN SEARCH/FILTER CHANGES
+  // =========================================
+
+  useEffect(() => {
+    setCurrentPage(1);
+    closeVendorMenu();
+  }, [search, statusFilter, closeVendorMenu]);
+
+  // =========================================
   // FILTER VENDORS
-  // =====================================================
+  // =========================================
 
   const filteredVendors = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -143,9 +276,46 @@ function AdminVendors() {
     });
   }, [vendors, search, statusFilter]);
 
-  // =====================================================
+  // =========================================
+  // PAGINATION
+  // =========================================
+
+  const totalPages = Math.ceil(
+    filteredVendors.length / ENTRIES_PER_PAGE
+  );
+
+  const paginatedVendors = useMemo(() => {
+    const startIndex = (currentPage - 1) * ENTRIES_PER_PAGE;
+
+    return filteredVendors.slice(
+      startIndex,
+      startIndex + ENTRIES_PER_PAGE
+    );
+  }, [filteredVendors, currentPage]);
+
+  const startEntry =
+    filteredVendors.length === 0
+      ? 0
+      : (currentPage - 1) * ENTRIES_PER_PAGE + 1;
+
+  const endEntry = Math.min(
+    currentPage * ENTRIES_PER_PAGE,
+    filteredVendors.length
+  );
+
+  useEffect(() => {
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+
+    if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  }, [totalPages, currentPage]);
+
+  // =========================================
   // STATISTICS
-  // =====================================================
+  // =========================================
 
   const activeCount = vendors.filter(
     (vendor) => vendor.status === "Active"
@@ -159,20 +329,21 @@ function AdminVendors() {
     (vendor) => vendor.status === "Deactivated"
   ).length;
 
-  // =====================================================
+  // =========================================
   // OPEN ADD FORM
-  // =====================================================
+  // =========================================
 
   const openAddForm = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
     setError("");
+    closeVendorMenu();
     setShowForm(true);
   };
 
-  // =====================================================
+  // =========================================
   // OPEN EDIT FORM
-  // =====================================================
+  // =========================================
 
   const openEditForm = (vendor) => {
     setEditingId(vendor.id);
@@ -185,12 +356,13 @@ function AdminVendors() {
     });
 
     setError("");
+    closeVendorMenu();
     setShowForm(true);
   };
 
-  // =====================================================
+  // =========================================
   // SAVE VENDOR
-  // =====================================================
+  // =========================================
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -260,6 +432,10 @@ function AdminVendors() {
           response.vendor,
           ...current,
         ]);
+
+        setCurrentPage(1);
+        setSearch("");
+        setStatusFilter("All");
       }
 
       setShowForm(false);
@@ -274,12 +450,15 @@ function AdminVendors() {
     }
   };
 
-  // =====================================================
+  // =========================================
   // CHANGE VENDOR STATUS
-  // =====================================================
+  // =========================================
 
   const handleStatusChange = async (id, status) => {
-    if (updatingStatus || !VALID_STATUSES.includes(status)) {
+    if (
+      updatingStatus ||
+      !VALID_STATUSES.includes(status)
+    ) {
       return;
     }
 
@@ -288,10 +467,12 @@ function AdminVendors() {
     );
 
     if (!previousVendor || previousVendor.status === status) {
+      closeVendorMenu();
       return;
     }
 
     setUpdatingStatus(id);
+    closeVendorMenu();
     setError("");
 
     try {
@@ -318,9 +499,35 @@ function AdminVendors() {
     }
   };
 
-  // =====================================================
+  // =========================================
+  // STATUS MENU LABELS
+  // =========================================
+
+  const getStatusAction = (status) => {
+    switch (status) {
+      case "Active":
+        return {
+          label: "Activate Vendor",
+          icon: <Check size={15} />,
+        };
+
+      case "Suspended":
+        return {
+          label: "Suspend Vendor",
+          icon: <Ban size={15} />,
+        };
+
+      default:
+        return {
+          label: "Deactivate Vendor",
+          icon: <Power size={15} />,
+        };
+    }
+  };
+
+  // =========================================
   // CLOSE FORM
-  // =====================================================
+  // =========================================
 
   const closeForm = () => {
     if (saving) return;
@@ -331,13 +538,75 @@ function AdminVendors() {
     setError("");
   };
 
-  // =====================================================
+  // =========================================
+  // FLOATING STATUS MENU PORTAL
+  // =========================================
+
+  const activeMenuVendor = vendors.find(
+    (vendor) => vendor.id === openMenuId
+  );
+
+  const floatingMenu =
+    openMenuId && activeMenuVendor && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            ref={menuRef}
+            className="av-action-dropdown av-floating-dropdown"
+            style={{
+              top: `${menuPosition.top}px`,
+              left: `${menuPosition.left}px`,
+            }}
+            role="menu"
+            aria-label={`Status actions for ${activeMenuVendor.name}`}
+          >
+            <span className="av-action-dropdown-title">
+              CHANGE STATUS
+            </span>
+
+            {VALID_STATUSES.map((status) => {
+              const action = getStatusAction(status);
+              const isCurrent =
+                activeMenuVendor.status === status;
+
+              return (
+                <button
+                  type="button"
+                  key={status}
+                  role="menuitem"
+                  className={`av-dropdown-item ${
+                    isCurrent ? "is-current" : ""
+                  }`}
+                  disabled={
+                    isCurrent ||
+                    updatingStatus === activeMenuVendor.id
+                  }
+                  onClick={() =>
+                    handleStatusChange(activeMenuVendor.id, status)
+                  }
+                >
+                  {action.icon}
+                  <span>{action.label}</span>
+
+                  {isCurrent && (
+                    <Check
+                      size={14}
+                      className="av-current-check"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )
+      : null;
+
+  // =========================================
   // UI
-  // =====================================================
+  // =========================================
 
   return (
     <div className="admin-vendors">
-
       {/* PAGE HEADER */}
       <div className="av-page-header">
         <div>
@@ -360,6 +629,7 @@ function AdminVendors() {
       {error && !showForm && (
         <div className="av-form-error" role="alert">
           {error}
+
           <button
             type="button"
             onClick={loadVendors}
@@ -378,7 +648,6 @@ function AdminVendors() {
 
       {/* STATISTICS */}
       <div className="av-stats-grid">
-
         <div className="av-stat-card">
           <div className="av-stat-top">
             Total Vendors
@@ -418,12 +687,10 @@ function AdminVendors() {
           </div>
           <strong>{deactivatedCount}</strong>
         </div>
-
       </div>
 
       {/* VENDOR TABLE */}
       <section className="av-table-section">
-
         <div className="av-table-header">
           <div>
             <h2>All Vendors</h2>
@@ -431,7 +698,6 @@ function AdminVendors() {
           </div>
 
           <div className="av-filters">
-
             <div className="av-search">
               <Search size={16} />
 
@@ -456,13 +722,11 @@ function AdminVendors() {
               <option value="Suspended">Suspended</option>
               <option value="Deactivated">Deactivated</option>
             </select>
-
           </div>
         </div>
 
         <div className="av-table-scroll">
           <table className="av-table">
-
             <thead>
               <tr>
                 <th>VENDOR NAME</th>
@@ -475,7 +739,6 @@ function AdminVendors() {
             </thead>
 
             <tbody>
-
               {loading ? (
                 <tr>
                   <td colSpan="6">
@@ -487,9 +750,8 @@ function AdminVendors() {
                 </tr>
               ) : (
                 <>
-                  {filteredVendors.map((vendor) => (
+                  {paginatedVendors.map((vendor) => (
                     <tr key={vendor.id}>
-
                       <td>
                         <div className="av-business-cell">
                           <span className="av-business-icon">
@@ -500,9 +762,7 @@ function AdminVendors() {
                       </td>
 
                       <td>{vendor.email}</td>
-
                       <td>{vendor.phone}</td>
-
                       <td>{vendor.city}</td>
 
                       <td>
@@ -515,34 +775,35 @@ function AdminVendors() {
                         </span>
                       </td>
 
+                      {/* EDIT + THREE DOT MENU */}
                       <td>
-                        <button
-                          type="button"
-                          className="av-secondary-button"
-                          onClick={() => openEditForm(vendor)}
-                        >
-                          <Pencil size={14} />
-                          Edit
-                        </button>
+                        <div className="av-action-cell">
+                          <button
+                            type="button"
+                            className="av-secondary-button"
+                            onClick={() => openEditForm(vendor)}
+                          >
+                            <Pencil size={14} />
+                            Edit
+                          </button>
 
-                        <select
-                          className="av-action-select"
-                          aria-label={`Change status for ${vendor.name}`}
-                          value={vendor.status}
-                          disabled={updatingStatus === vendor.id}
-                          onChange={(event) =>
-                            handleStatusChange(
-                              vendor.id,
-                              event.target.value
-                            )
-                          }
-                        >
-                          <option value="Active">Active</option>
-                          <option value="Suspended">Suspend</option>
-                          <option value="Deactivated">Deactivate</option>
-                        </select>
+                          <button
+                            type="button"
+                            className="av-more-button"
+                            aria-label={`More actions for ${vendor.name}`}
+                            aria-haspopup="menu"
+                            aria-expanded={openMenuId === vendor.id}
+                            disabled={
+                              updatingStatus === vendor.id
+                            }
+                            onClick={(event) =>
+                              toggleVendorMenu(event, vendor.id)
+                            }
+                          >
+                            <MoreVertical size={19} />
+                          </button>
+                        </div>
                       </td>
-
                     </tr>
                   ))}
 
@@ -550,7 +811,6 @@ function AdminVendors() {
                     <tr>
                       <td colSpan="6">
                         <div className="av-empty-state">
-
                           <span className="av-empty-icon">
                             <Building2 size={25} />
                           </span>
@@ -577,23 +837,80 @@ function AdminVendors() {
                               Add First Vendor
                             </button>
                           )}
-
                         </div>
                       </td>
                     </tr>
                   )}
                 </>
               )}
-
             </tbody>
           </table>
         </div>
 
+        {/* PAGINATION FOOTER */}
         <div className="av-table-footer">
-          Showing {filteredVendors.length} of {vendors.length} vendors
-        </div>
+          <span>
+            Showing {startEntry}–{endEntry} of{" "}
+            {filteredVendors.length} vendors
+          </span>
 
+          {totalPages > 1 && (
+            <div className="av-pagination">
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={currentPage === 1}
+                onClick={() =>
+                  setCurrentPage((page) =>
+                    Math.max(1, page - 1)
+                  )
+                }
+              >
+                <ChevronLeft size={16} />
+              </button>
+
+              {Array.from(
+                { length: totalPages },
+                (_, index) => index + 1
+              ).map((page) => (
+                <button
+                  type="button"
+                  key={page}
+                  className={
+                    currentPage === page ? "active" : ""
+                  }
+                  aria-current={
+                    currentPage === page ? "page" : undefined
+                  }
+                  onClick={() => {
+                    closeVendorMenu();
+                    setCurrentPage(page);
+                  }}
+                >
+                  {page}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={currentPage === totalPages}
+                onClick={() => {
+                  closeVendorMenu();
+                  setCurrentPage((page) =>
+                    Math.min(totalPages, page + 1)
+                  );
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+          )}
+        </div>
       </section>
+
+      {/* FLOATING MENU IS RENDERED OUTSIDE THE TABLE */}
+      {floatingMenu}
 
       {/* ADD / EDIT MODAL */}
       {showForm && (
@@ -606,15 +923,12 @@ function AdminVendors() {
           }}
         >
           <section className="av-modal">
-
             <div className="av-modal-header">
               <div>
                 <h2>
                   {editingId ? "Edit Vendor" : "Add New Vendor"}
                 </h2>
-                <p>
-                  Enter the vendor's basic information.
-                </p>
+                <p>Enter the vendor's basic information.</p>
               </div>
 
               <button
@@ -629,10 +943,7 @@ function AdminVendors() {
             </div>
 
             <form onSubmit={handleSubmit}>
-
               <div className="av-form-grid">
-
-                {/* VENDOR NAME */}
                 <div className="av-form-field av-form-full">
                   <label>Vendor Name *</label>
 
@@ -654,7 +965,6 @@ function AdminVendors() {
                   </div>
                 </div>
 
-                {/* EMAIL */}
                 <div className="av-form-field av-form-full">
                   <label>Google Account Email *</label>
 
@@ -683,7 +993,6 @@ function AdminVendors() {
                   </small>
                 </div>
 
-                {/* PHONE */}
                 <div className="av-form-field">
                   <label>Phone Number *</label>
 
@@ -705,7 +1014,6 @@ function AdminVendors() {
                   </div>
                 </div>
 
-                {/* CITY */}
                 <div className="av-form-field">
                   <label>City *</label>
 
@@ -726,7 +1034,6 @@ function AdminVendors() {
                     />
                   </div>
                 </div>
-
               </div>
 
               {error && (
@@ -742,7 +1049,6 @@ function AdminVendors() {
               </div>
 
               <div className="av-modal-actions">
-
                 <button
                   type="button"
                   className="av-secondary-button"
@@ -763,14 +1069,11 @@ function AdminVendors() {
                       ? "Save Changes"
                       : "Add Vendor"}
                 </button>
-
               </div>
-
             </form>
           </section>
         </div>
       )}
-
     </div>
   );
 }

@@ -1,37 +1,55 @@
 
+/* =========================================================
+   ADMIN VENDORS
+========================================================= */
+
 .admin-vendors {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 32px 32px 40px;
   color: #111;
   font-family: "DM Sans", sans-serif;
 }
 
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
 .av-page-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
+  gap: 24px;
+  margin-bottom: 26px;
 }
 
 .av-eyebrow {
+  display: block;
+  margin-bottom: 7px;
   color: #999;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
 
 .av-page-header h1 {
-  margin: 7px 0;
-  font-size: 28px;
-  font-weight: 750;
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.12;
+  font-weight: 650;
+  letter-spacing: -1.4px;
 }
 
-.av-page-header p,
-.av-table-header p {
-  margin: 0;
-  color: #888;
-  font-size: 13px;
+.av-page-header p {
+  margin: 9px 0 0;
+  color: #667085;
+  font-size: 14px;
 }
+
+/* =========================================================
+   BUTTONS
+========================================================= */
 
 .av-primary-button,
 .av-secondary-button {
@@ -46,6 +64,7 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: 0.2s ease;
 }
 
@@ -69,18 +88,24 @@
   background: #f7f7f7;
 }
 
+/* =========================================================
+   STATISTICS
+========================================================= */
+
 .av-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-bottom: 25px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 
 .av-stat-card {
   min-width: 0;
-  padding: 21px;
-  border: 1px solid #e8e8e8;
-  border-radius: 11px;
+  min-height: 112px;
+  box-sizing: border-box;
+  padding: 17px 18px;
+  border: 1px solid #e4e5e7;
+  border-radius: 12px;
   background: #fff;
 }
 
@@ -96,6 +121,7 @@
 .av-stat-icon {
   width: 36px;
   height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
   border-radius: 9px;
@@ -105,31 +131,53 @@
 
 .av-stat-card > strong {
   display: block;
-  margin-top: 15px;
-  font-size: 27px;
-  font-weight: 750;
+  margin-top: 12px;
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #171717;
 }
 
+/* =========================================================
+   TABLE SECTION
+========================================================= */
+
 .av-table-section {
+  width: 100%;
+  box-sizing: border-box;
   overflow: hidden;
-  border: 1px solid #e8e8e8;
-  border-radius: 11px;
+  border: 1px solid #e1e3e6;
+  border-radius: 12px;
   background: #fff;
 }
 
 .av-table-header {
+  min-height: 76px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 22px;
-  border-bottom: 1px solid #eee;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #e7e8ea;
 }
 
 .av-table-header h2 {
   margin: 0 0 6px;
   font-size: 16px;
+  font-weight: 650;
+  color: #171717;
 }
+
+.av-table-header p {
+  margin: 0;
+  color: #888;
+  font-size: 13px;
+}
+
+/* =========================================================
+   FILTERS
+========================================================= */
 
 .av-filters {
   display: flex;
@@ -138,40 +186,52 @@
 }
 
 .av-search {
-  width: 220px;
-  height: 39px;
+  width: 260px;
+  height: 38px;
+  min-width: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 11px;
-  border: 1px solid #e5e5e5;
-  border-radius: 7px;
-  color: #999;
+  padding: 0 13px;
+  border: 1px solid #dedfe2;
+  border-radius: 8px;
+  color: #8993a0;
 }
 
 .av-search input {
   width: 100%;
+  height: 100%;
   min-width: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: #111;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+}
+
+.av-search input::placeholder {
+  color: #9aa2ad;
 }
 
 .av-filters select,
 .av-action-select {
-  height: 39px;
+  height: 38px;
+  box-sizing: border-box;
   padding: 0 11px;
-  border: 1px solid #e5e5e5;
-  border-radius: 7px;
+  border: 1px solid #dedfe2;
+  border-radius: 8px;
   outline: none;
   background: #fff;
   color: #555;
   font: inherit;
   font-size: 12px;
 }
+
+/* =========================================================
+   TABLE
+========================================================= */
 
 .av-table-scroll {
   width: 100%;
@@ -180,60 +240,96 @@
 
 .av-table {
   width: 100%;
+  min-width: 900px;
   border-collapse: collapse;
   text-align: left;
   white-space: nowrap;
 }
 
 .av-table th {
-  padding: 15px 18px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 0 18px;
+  text-align: left;
+  white-space: nowrap;
   background: #fafafa;
-  color: #888;
+  border-bottom: 1px solid #e7e8ea;
+  color: #727c88;
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.8px;
 }
 
 .av-table td {
-  padding: 16px 18px;
-  border-top: 1px solid #eee;
-  color: #555;
-  font-size: 12px;
+  height: 76px;
+  box-sizing: border-box;
+  padding: 0 18px;
+  border-bottom: 1px solid #eeeeef;
+  color: #596575;
+  font-size: 13px;
+  vertical-align: middle;
 }
+
+.av-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.av-table tbody tr {
+  transition: background 0.18s ease;
+}
+
+.av-table tbody tr:hover {
+  background: #fafafa;
+}
+
+/* =========================================================
+   BUSINESS CELL
+========================================================= */
 
 .av-business-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  min-width: 175px;
 }
 
 .av-business-cell strong {
   color: #222;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .av-business-icon {
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
   display: grid;
   place-items: center;
-  border-radius: 8px;
+  border: 1px solid #e2e5e8;
+  border-radius: 9px;
   background: #f4f2fa;
   color: #8068b8;
 }
 
+/* =========================================================
+   STATUS
+========================================================= */
+
 .av-status {
+  min-height: 28px;
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  padding: 6px 9px;
-  border-radius: 20px;
-  font-size: 10px;
-  font-weight: 700;
+  justify-content: center;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .av-status-active {
-  background: #eaf7ef;
-  color: #25804a;
+  background: #eaf8f0;
+  color: #149447;
 }
 
 .av-status-pending {
@@ -247,24 +343,60 @@
   color: #c34343;
 }
 
+/* =========================================================
+   ACTIONS
+========================================================= */
+
 .av-action-select {
-  height: 32px;
-  padding: 0 7px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 7px;
   font-size: 11px;
 }
+
+/* =========================================================
+   CONTACT
+========================================================= */
+
+.vendors-contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.vendors-contact-item svg {
+  flex-shrink: 0;
+  color: #999;
+}
+
+/* =========================================================
+   TABLE FOOTER
+========================================================= */
 
 .av-table-footer {
-  padding: 15px 20px;
-  border-top: 1px solid #eee;
-  color: #999;
+  min-height: 50px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  border-top: 1px solid #eeeeef;
+  color: #818b97;
   font-size: 11px;
 }
 
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
 .av-empty-state {
+  min-height: 230px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 55px 20px;
+  justify-content: center;
+  padding: 35px 20px;
   text-align: center;
   white-space: normal;
 }
@@ -291,7 +423,9 @@
   font-size: 12px;
 }
 
-/* ADD VENDOR MODAL */
+/* =========================================================
+   ADD / EDIT VENDOR MODAL
+========================================================= */
 
 .av-modal-overlay {
   position: fixed;
@@ -302,7 +436,9 @@
   justify-content: center;
   overflow-y: auto;
   padding: 20px;
+  box-sizing: border-box;
   background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(3px);
 }
 
 .av-modal {
@@ -310,24 +446,29 @@
   max-width: 570px;
   max-height: calc(100vh - 40px);
   overflow-y: auto;
+  box-sizing: border-box;
   border: 1px solid #e8e8e8;
-  border-radius: 13px;
+  border-radius: 14px;
   background: #fff;
   box-shadow: 0 20px 70px rgba(0, 0, 0, 0.18);
 }
 
 .av-modal-header {
+  min-height: 78px;
+  box-sizing: border-box;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 15px;
-  padding: 23px;
+  padding: 22px 24px;
   border-bottom: 1px solid #eee;
 }
 
 .av-modal-header h2 {
   margin: 0 0 6px;
   font-size: 18px;
+  font-weight: 650;
+  color: #111827;
 }
 
 .av-modal-header p {
@@ -337,25 +478,30 @@
 }
 
 .av-modal-close {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
-  border: 1px solid #eee;
+  border: 1px solid #e1e3e6;
   border-radius: 8px;
   background: #fff;
-  color: #777;
+  color: #59616c;
   cursor: pointer;
 }
 
 .av-modal form {
-  padding: 23px;
+  padding: 24px;
 }
+
+/* =========================================================
+   FORM GRID
+========================================================= */
 
 .av-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 19px 15px;
+  gap: 17px 15px;
 }
 
 .av-form-field {
@@ -368,21 +514,23 @@
 
 .av-form-field label {
   display: block;
-  margin-bottom: 8px;
-  color: #333;
+  margin-bottom: 7px;
+  color: #374151;
   font-size: 12px;
   font-weight: 600;
 }
 
 .av-form-input {
-  height: 43px;
+  height: 42px;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 11px;
-  border: 1px solid #e5e5e5;
-  border-radius: 7px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
   color: #999;
+  transition: border-color 0.2s ease;
 }
 
 .av-form-input:focus-within {
@@ -398,7 +546,7 @@
   background: transparent;
   color: #222;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .av-form-field small {
@@ -409,25 +557,34 @@
   line-height: 1.5;
 }
 
+/* =========================================================
+   FORM MESSAGES
+========================================================= */
+
 .av-form-error {
   margin-top: 17px;
-  padding: 11px;
+  padding: 12px 14px;
   border: 1px solid #f2caca;
-  border-radius: 7px;
+  border-radius: 8px;
   background: #fff3f3;
   color: #bd3434;
   font-size: 12px;
+  line-height: 1.5;
 }
 
 .av-modal-note {
-  margin-top: 20px;
-  padding: 12px;
-  border-radius: 7px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 8px;
   background: #f7f6fa;
   color: #777;
   font-size: 11px;
   line-height: 1.6;
 }
+
+/* =========================================================
+   MODAL ACTIONS
+========================================================= */
 
 .av-modal-actions {
   display: flex;
@@ -436,7 +593,15 @@
   margin-top: 22px;
 }
 
+/* =========================================================
+   TABLET
+========================================================= */
+
 @media (max-width: 1100px) {
+  .admin-vendors {
+    padding: 26px 22px 32px;
+  }
+
   .av-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -455,14 +620,27 @@
   }
 }
 
-@media (max-width: 600px) {
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 650px) {
+  .admin-vendors {
+    padding: 20px 16px 28px;
+  }
+
   .av-page-header {
-    align-items: flex-start;
     flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
   }
 
   .av-page-header h1 {
-    font-size: 24px;
+    font-size: 30px;
+  }
+
+  .av-page-header > button {
+    width: 100%;
   }
 
   .av-stats-grid {
@@ -470,6 +648,7 @@
   }
 
   .av-stat-card {
+    min-height: 100px;
     padding: 14px;
   }
 
@@ -477,8 +656,18 @@
     font-size: 10px;
   }
 
+  .av-stat-icon {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
   .av-stat-card > strong {
     font-size: 23px;
+  }
+
+  .av-table-header {
+    padding: 16px;
   }
 
   .av-filters {
@@ -487,13 +676,21 @@
   }
 
   .av-search {
-    width: auto;
+    width: 100%;
     flex: initial;
+  }
+
+  .av-filters select {
+    width: 100%;
   }
 
   .av-modal-overlay {
     align-items: flex-start;
     padding: 12px;
+  }
+
+  .av-modal {
+    max-height: calc(100vh - 24px);
   }
 
   .av-form-grid {
@@ -508,15 +705,158 @@
   .av-modal form {
     padding: 18px;
   }
+
+  .av-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .av-modal-actions button {
+    width: 100%;
+  }
 }
 
-.vendors-contact-item {
+
+/* =========================================
+   VENDOR ACTIONS + THREE DOT MENU
+========================================= */
+
+.av-action-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.av-more-button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  border: 1px solid #e8e7ee;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #55516a;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
-.vendors-contact-item svg {
+.av-more-button:hover {
+  background: #f5f2ff;
+  border-color: #d9ceff;
+  color: #7045d8;
+}
+
+.av-more-button[aria-expanded="true"] {
+  background: #f5f2ff;
+  border-color: #cbbaff;
+  color: #7045d8;
+}
+
+.av-more-button:active {
+  transform: scale(0.94);
+}
+
+.av-more-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   FLOATING PORTAL DROPDOWN
+========================================= */
+
+.av-action-dropdown.av-floating-dropdown {
+  position: fixed;
+  z-index: 99999;
+
+  width: 205px;
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+
+  padding: 7px;
+
+  background: #ffffff;
+  border: 1px solid #eceaf2;
+  border-radius: 11px;
+
+  box-shadow:
+    0 12px 35px rgba(25, 18, 50, 0.14),
+    0 3px 8px rgba(25, 18, 50, 0.05);
+
+  transform-origin: top right;
+  animation: av-floating-menu-in 0.16s ease-out;
+}
+
+.av-action-dropdown-title {
+  display: block;
+  padding: 8px 10px;
+  color: #9993a8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.av-dropdown-item {
+  width: 100%;
+  min-height: 39px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 10px;
+
+  border: 0;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #39354a;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.av-dropdown-item:hover:not(:disabled) {
+  background: #f5f2ff;
+  color: #7045d8;
+}
+
+.av-dropdown-item:disabled {
+  cursor: default;
+}
+
+.av-dropdown-item.is-current {
+  background: #f5f2ff;
+  color: #7045d8;
+}
+
+.av-current-check {
+  margin-left: auto;
   flex-shrink: 0;
-  color: #999;
+}
+
+@keyframes av-floating-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }

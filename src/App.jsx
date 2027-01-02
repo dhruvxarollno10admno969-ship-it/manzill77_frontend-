@@ -20,17 +20,34 @@ import Contact from "./pages/Contact";
 // ==========================================
 
 const Booking = lazy(() => import("./pages/Booking/Booking"));
+
 const FleetSelection = lazy(
   () => import("./pages/Booking/FleetSelection")
 );
-const Login = lazy(() => import("./pages/Authentication/Login"));
-const Signup = lazy(() => import("./pages/Authentication/Signup"));
+
+const Login = lazy(
+  () => import("./pages/Authentication/Login")
+);
+
+const Signup = lazy(
+  () => import("./pages/Authentication/Signup")
+);
+
 const CompleteProfile = lazy(
   () => import("./pages/Authentication/CompleteProfile")
 );
-const Profile = lazy(() => import("./pages/profile"));
-const Setting = lazy(() => import("./pages/Setting"));
-const MyRides = lazy(() => import("./components/pages/MyRides"));
+
+const Profile = lazy(
+  () => import("./pages/profile")
+);
+
+const Setting = lazy(
+  () => import("./pages/Setting")
+);
+
+const MyRides = lazy(
+  () => import("./components/pages/MyRides")
+);
 
 // ==========================================
 // VENDOR PAGES
@@ -42,6 +59,10 @@ const VendorLogin = lazy(
 
 const VendorDashboard = lazy(
   () => import("./vendor/pages/Dashboard/VendorDashboard")
+);
+
+const VendorBookings = lazy(
+  () => import("./vendor/pages/Bookings/VendorBookings")
 );
 
 const VendorLayout = lazy(
@@ -56,19 +77,49 @@ const VendorPrivateRoute = lazy(
 // ADMIN PAGES
 // ==========================================
 
-const AdminLogin = lazy(() => import("./admin/pages/AdminLogin"));
-const AdminLayout = lazy(() => import("./admin/layout/AdminLayout"));
+const AdminLogin = lazy(
+  () => import("./admin/pages/AdminLogin")
+);
 
-const Dashboard = lazy(() => import("./admin/pages/Dashboard"));
-const AdminBooking = lazy(() => import("./admin/pages/AdminBooking"));
-const AdminCustomers = lazy(() => import("./admin/pages/AdminCustomers"));
-const AdminDrivers = lazy(() => import("./admin/pages/AdminDriver"));
-const AdminVehicles = lazy(() => import("./admin/pages/AdminVehicles"));
-const AdminPricing = lazy(() => import("./admin/pages/AdminPricing"));
-const AdminFeedback = lazy(() => import("./admin/pages/AdminFeedback"));
-const AdminVendors = lazy(() => import("./admin/pages/AdminVendor"));
+const AdminLayout = lazy(
+  () => import("./admin/layout/AdminLayout")
+);
 
-const NotFound = lazy(() => import("./admin/pages/NotFound"));
+const Dashboard = lazy(
+  () => import("./admin/pages/Dashboard")
+);
+
+const AdminBooking = lazy(
+  () => import("./admin/pages/AdminBooking")
+);
+
+const AdminCustomers = lazy(
+  () => import("./admin/pages/AdminCustomers")
+);
+
+const AdminDrivers = lazy(
+  () => import("./admin/pages/AdminDriver")
+);
+
+const AdminVehicles = lazy(
+  () => import("./admin/pages/AdminVehicles")
+);
+
+const AdminPricing = lazy(
+  () => import("./admin/pages/AdminPricing")
+);
+
+const AdminFeedback = lazy(
+  () => import("./admin/pages/AdminFeedback")
+);
+
+const AdminVendors = lazy(
+  () => import("./admin/pages/AdminVendor")
+);
+
+const NotFound = lazy(
+  () => import("./admin/pages/NotFound")
+);
 
 // ==========================================
 // CUSTOMER LAYOUT
@@ -135,14 +186,35 @@ function App() {
           ====================================== */}
 
           <Route element={<CustomerLayout />}>
-            <Route path="/" element={<Home />} />
+            <Route
+              path="/"
+              element={<Home />}
+            />
 
-            <Route path="/login" element={<Login />} />
-            <Route path="/signup" element={<Signup />} />
+            <Route
+              path="/login"
+              element={<Login />}
+            />
 
-            <Route path="/services" element={<Service />} />
-            <Route path="/fleet" element={<Fleet />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route
+              path="/signup"
+              element={<Signup />}
+            />
+
+            <Route
+              path="/services"
+              element={<Service />}
+            />
+
+            <Route
+              path="/fleet"
+              element={<Fleet />}
+            />
+
+            <Route
+              path="/contact"
+              element={<Contact />}
+            />
 
             <Route element={<PrivateRoute />}>
               <Route
@@ -181,19 +253,25 @@ function App() {
               VENDOR PORTAL
           ====================================== */}
 
-          {/* Vendor Login */}
           <Route
             path="/vendor/login"
             element={<VendorLogin />}
           />
 
-          {/* Vendor Protected Pages */}
           <Route element={<VendorPrivateRoute />}>
             <Route element={<VendorShell />}>
+
               <Route
                 path="/vendor/dashboard"
                 element={<VendorDashboard />}
               />
+
+              {/* VENDOR BOOKINGS */}
+              <Route
+                path="/vendor/bookings"
+                element={<VendorBookings />}
+              />
+
             </Route>
           </Route>
 
@@ -244,7 +322,6 @@ function App() {
                 element={<AdminFeedback />}
               />
 
-              {/* NEW: ADMIN VENDORS PAGE */}
               <Route
                 path="/admin/vendors"
                 element={<AdminVendors />}
